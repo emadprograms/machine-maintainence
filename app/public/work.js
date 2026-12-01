@@ -68,6 +68,7 @@ function drawWork() {
         <td class="cell-num">${w.cost_basis === 'parts' && numericCost(w.cost) !== null ? numericCost(w.cost).toFixed(2) : '—'}</td>
         ${rowMenu(`${w.code || w.title} on ${w.equipment_name}`, [
           menuItem('View updates', `openWorkUpdates(${w.id}, true)`, { icon: 'view' }),
+          menuItem('Print job', `printWorkJob(${w.id})`, { icon: 'print' }),
           ...(w.status !== 'done' ? [menuItem('Add update', `openWorkUpdates(${w.id})`, { icon: 'add' })] : []),
           ...(w.current_stage == null ? [menuItem('Edit', `editWork(${w.id})`, { icon: 'edit' })] : []),
           ...(w.status === 'in_progress' ? [menuItem('Close job', `advance(${w.id}, 'done')`, { icon: 'close' })] : []),

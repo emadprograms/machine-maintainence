@@ -3656,8 +3656,14 @@ ok('machine status reads like a form field and uses the muted stage palette',
 ok('the stage timeline and photo preview have dedicated responsive styles',
   stageLayout.includes('.stage-view-only .update-history') && stageLayout.includes('.stage-thumbnail')
   && html.includes('id="stage-photo-viewer"') && html.includes('id="wa-new-photos"'));
-ok('work order printing is in Reports, not the row menu, and the printable page is ready',
-  !workSrc.includes("menuItem('Print job'") && html.includes('id="report-work-select"')
+// Printing a job was moved out of the row menu on 2026-11-09 and brought back on
+// 2026-12-01 at the owner's request: the row menu, the updates dialog, the history
+// tab and Additional reports all print the same page.
+ok('a job prints from the row menu, the updates dialog and the reports, using one printable page',
+  workSrc.includes("menuItem('Print job', `printWorkJob(${w.id})`, { icon: 'print' })")
+  && assignDialog.includes('id="wa-print" onclick="printWorkJob()"')
+  && readFileSync(join(root, 'public', 'work-updates.js'), 'utf8').includes('window.open(`/print-job.html?id=${Number(id)}`')
+  && html.includes('id="report-work-select"')
   && printMarkup.includes('Save as PDF') && printCss.includes('@media print'));
 ok('the stage form scrolls independently of its visible actions and errors',
   assignDialog.includes('id="wa-scroll" class="stage-scroll"') && assignDialog.includes('class="stage-footer"')

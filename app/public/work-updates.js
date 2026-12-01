@@ -117,6 +117,13 @@ export function openStageDetail(stageId) {
   if (!$('#stage-detail').open) openForm('stage-detail');
 }
 
+/** The complete job (report, every stage, parts, photos, closure) as a print-ready
+ *  page in a new tab: print it, or choose Save as PDF. Defaults to the open job. */
+export function printWorkJob(id = updatingWork) {
+  if (id == null) return;
+  if (!window.open(`/print-job.html?id=${Number(id)}`, '_blank')) alert('Allow pop-ups to print this job.');
+}
+
 export function closeStageDetail() {
   detailStageId = null;
   if ($('#stage-detail').open) closeForm('stage-detail');
@@ -336,4 +343,4 @@ export async function deleteLatestStage() {
 }
 
 $('#work-assign').addEventListener?.('close', () => { if (!$('#work-assign').open) closeStageDetail(); });
-Object.assign(window, { openStageDetail, closeStageDetail, editStageFromDetail, editLatestStage, deleteLatestStage, stageToggleChanged, stagePhotoSelectionChanged, stageReportSelectionChanged, clearStageReportSelection });
+Object.assign(window, { printWorkJob, openStageDetail, closeStageDetail, editStageFromDetail, editLatestStage, deleteLatestStage, stageToggleChanged, stagePhotoSelectionChanged, stageReportSelectionChanged, clearStageReportSelection });

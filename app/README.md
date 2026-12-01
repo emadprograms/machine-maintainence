@@ -292,7 +292,7 @@ stored `role` values keep the word *user*, because everything else already speak
   Deleting the only stage of an in-progress job returns that job to open. Photo files are
   removed after the database commit; a storage failure is logged and the admin is warned to
   remove the named leftover files manually. Backups made before deletion are not affected.
-* **Print or save a complete work order as a PDF.** In either history tab, choose *Print job* beside the job, or open **Work order history → Additional reports** and select it. A fresh local print view includes the original report, machine details, closure,
+* **Print or save a complete work order as a PDF.** Choose *Print job* in the work order's ⋯ menu, in the *View updates* dialog, or beside the job in either history tab; or open **Work order history → Additional reports** and select it. A fresh local print view includes the original report, machine details, closure,
   totals, all stages, actual-cost parts and fault/stage photos. The browser opens its print
   dialog; select a printer or *Save as PDF*. A missing photo is explicitly marked unavailable.
 * **Hours and costs stay live, separately.** The work-order cost is its recorded
@@ -328,8 +328,8 @@ stored `role` values keep the word *user*, because everything else already speak
   machine. Closure records a fresh running state atomically. Reopening retains historical
   details and clears the closed date; a later close requires a new running confirmation.
   Historical resolution, verification and reviewed-hour records remain readable.
-* **Work-order actions are ordered and labelled with icons.** View updates, Add update,
-  any applicable editing action, and finally Close job. Printing is in the history tabs. Open jobs use Add update
+* **Work-order actions are ordered and labelled with icons.** View updates, Print job, Add update,
+  any applicable editing action, and finally Close job. Open jobs use Add update
   to start the first stage; closed jobs can be reopened.
 * **Machine details are easier to understand.** The total service hours heading describes
   maintenance labour; the row action is Edit machine details. Remove an existing photo

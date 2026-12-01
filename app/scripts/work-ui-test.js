@@ -686,11 +686,27 @@ keptPhotos = [];
 jobs[0].status = 'in_progress'; jobs[0].current_stage = 1;
 await work.loadWork();
 const menuMarkup = el('#work-rows').innerHTML;
-const actionNames = ['View updates', 'Add update', 'Close job'];
-assert.doesNotMatch(menuMarkup, /Print job/);
+const actionNames = ['View updates', 'Print job', 'Add update', 'Close job'];
+assert.ok(menuMarkup.includes('onclick="printWorkJob(42)"'), 'the row menu prints this job');
 assert.deepEqual(actionNames.map((name) => menuMarkup.indexOf(name)).sort((a, b) => a - b), actionNames.map((name) => menuMarkup.indexOf(name)));
 assert.ok(actionNames.every((name) => menuMarkup.includes(name)));
-assert.equal((menuMarkup.match(/class="menu-icon"/g) || []).length, 3);
+assert.equal((menuMarkup.match(/class="menu-icon"/g) || []).length, 4);
+// Print job opens the one printable page for that job, from the menu or the open dialog.
+{
+  const openedTabs = [];
+  window.open = (url, target) => { openedTabs.push([url, target]); return {}; };
+  updateUI.printWorkJob(42);
+  assert.deepEqual(openedTabs.at(-1), ['/print-job.html?id=42', '_blank']);
+  await work.openWorkUpdates(42, true);
+  updateUI.printWorkJob();
+  assert.deepEqual(openedTabs.at(-1), ['/print-job.html?id=42', '_blank'], 'the dialog button prints the job that is open');
+  window.open = () => null; stageWarning = true;
+  updateUI.printWorkJob(42);
+  assert.match(alerts.at(-1), /Allow pop-ups/, 'a blocked pop-up is explained, not silent');
+  stageWarning = false; delete window.open;
+  closeForm('work-assign');
+  await work.loadWork();
+}
 // Closure initializes from the current state, not the possibly stale row.
 await work.loadWork();
 machineState = 'active'; await work.openWorkClose(42);
