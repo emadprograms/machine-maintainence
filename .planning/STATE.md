@@ -35,7 +35,7 @@ Last activity: 2026-12-01 — sidebar toggle is a plain arrow beside the monogra
 
 | Date | ID | Task | Commit |
 |---|---|---|---|
-| 2026-12-01 | 261201-i6d | View updates: each stage is an expandable row (label, who, when, preview) that opens to the full report; Show all stages in full (`.planning/quick/261201-i6d-*`) | See git history |
+| 2026-12-01 | 261201-i6d | View updates: each stage is a compact clickable row (label, who, when, what it holds, preview); selecting it opens a Stage details dialog with the full text, parts and costs, photos and job report. A first in-place expand version was replaced at the owner's request (`.planning/quick/261201-i6d-*`) | See git history |
 | 2026-12-01 | sidebar-arrow | Sidebar toggle is a plain chevron beside the monogram in both states; the sidebar always opens expanded (collapse is in-memory only, never saved) | `15d121d` |
 | 2026-11-10 | v9.0 follow-up | Spare parts and Maintenance history tabs | `4c8409a` |
 | 2026-11-10 | v9.0 | Machine and work-order history tabs; Reports folded into them | `ade64f4` |

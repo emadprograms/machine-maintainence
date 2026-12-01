@@ -264,8 +264,14 @@ assert.equal(closed.at(-1), 'work-assign');
 await work.openWorkUpdates(42);
 assert.equal(el('#wa-stage-title').textContent, 'Stage 2');
 assert.match(el('#wa-history').innerHTML, /Started inspection/);
-assert.match(el('#wa-history').innerHTML, /&lt;Motor>/);
-assert.match(el('#wa-history').innerHTML, /out of service/);
+assert.match(el('#wa-history').innerHTML, /2 parts/); // the row says what the stage holds
+// The parts and machine answer are in the stage's own details dialog.
+updateUI.openStageDetail(updates[0].id);
+assert.equal(opened.at(-1), 'stage-detail');
+assert.match(el('#stage-detail-body').innerHTML, /&lt;Motor>/);
+assert.match(el('#stage-detail-body').innerHTML, /Out of service/);
+updateUI.closeStageDetail();
+assert.equal(closed.at(-1), 'stage-detail');
 el('#wa-message').value = 'Replaced bearing';
 el('#wa-hours').value = '1.25';
 await work.startAssigned();
@@ -566,48 +572,69 @@ assert.equal(el('#wa-parts-panel').open, true);
 assert.match(errors.at(-1)[1], /unit cost/i);
 jobs[0].notes = 'Observed <damage>'; jobs[0].reported_by = 'Alice'; jobs[0].photo = 'fault.png'; jobs[0].created_at = '2026-01-01';
 await work.loadWork();
+updates[1].report = { id: 9, original_name: 'Inspection <v2>.pdf' };
 await work.openWorkUpdates(42, true);
 assert.equal(el('#wa-cancel').textContent, 'Close');
 assert.equal(el('#wa-history-panel').open, true);
-assert.match(el('#wa-history').innerHTML, /editLatestStage\(52\)/);
-assert.match(el('#wa-history').innerHTML, /aria-label="Edit latest stage"/);
-assert.match(el('#wa-history').innerHTML, /previewStagePhoto\(52, 3, 1, false\)/);
 assert.match(el('#wa-history').innerHTML, /Observed &lt;damage>/);
 assert.match(el('#wa-history').innerHTML, /Reported by Alice/);
 assert.match(el('#wa-history').innerHTML, /previewFaultPhoto\(false\)/);
-assert.match(el('#wa-history').innerHTML, /<img[^>]*src="\/api\/work-orders\/42\/updates\/52\/photos\/3"/);
-assert.match(el('#wa-history').innerHTML, /stage-edit-action[\s\S]*<svg/);
 assert.ok(el('#wa-history').innerHTML.indexOf('Problem reported') < el('#wa-history').innerHTML.indexOf('Stage 1'));
 assert.ok(el('#wa-history').innerHTML.indexOf('Stage 1') < el('#wa-history').innerHTML.indexOf('Stage 2'));
-// Each stage is a compact row that opens to the full report (261201-i6d): the
-// row shows the label, who, when and a preview; the body holds everything written.
+// 261201-i6d: the timeline stays compact — one clickable row per stage with its
+// label, when, who, hours, what it holds and a preview — and the row opens a
+// stage-details dialog holding everything that stage recorded.
 {
   const html = el('#wa-history').innerHTML;
-  const rows = [...html.matchAll(/<details class="update-entry stage-entry">([\s\S]*?)<\/details>/g)].map((m) => m[1]);
-  assert.equal(rows.length, 2, 'every stage is an expandable row');
-  const [summary2, body2] = rows[1].split('</summary>');
-  assert.match(summary2, /Stage 2/);
-  assert.match(summary2, /class="stage-preview">Latest</, 'the row previews what was written');
-  assert.match(summary2, /1 part, 1 photo/, 'the row says what else the stage holds');
-  assert.match(body2, /class="stage-message">Latest</, 'the full text is in the opened stage');
-  assert.match(body2, /&lt;Motor> × 2/);
-  assert.match(body2, /out of service/);
-  assert.doesNotMatch(summary2, /editLatestStage/, 'the edit button is not inside the clickable row');
-  assert.match(body2, /editLatestStage\(52\)/);
-  assert.match(rows[0].split('</summary>')[1], /class="stage-message">First</);
-  assert.match(html, /onclick="toggleAllStages\(this\)"[^>]*>Show all stages in full</);
-  const fakeRows = [{ open: false }, { open: true }];
-  el('#wa-history').querySelectorAll = (selector) => (selector === 'details.stage-entry' ? fakeRows : []);
-  const allButton = { attrs: {}, textContent: '', setAttribute(k, v) { this.attrs[k] = v; } };
-  updateUI.toggleAllStages(allButton);
-  assert.deepEqual(fakeRows.map((r) => r.open), [true, true], 'show all opens every stage');
-  assert.equal(allButton.attrs['aria-expanded'], 'true');
-  assert.equal(allButton.textContent, 'Collapse all stages');
-  updateUI.toggleAllStages(allButton);
-  assert.deepEqual(fakeRows.map((r) => r.open), [false, false], 'and then closes every stage');
-  assert.equal(allButton.textContent, 'Show all stages in full');
-  delete el('#wa-history').querySelectorAll;
+  const rows = [...html.matchAll(/<article class="update-entry stage-entry">([\s\S]*?)<\/article>/g)].map((m) => m[1]);
+  assert.equal(rows.length, 2, 'one row per stage');
+  assert.match(rows[0], /<button type="button" class="stage-open" onclick="openStageDetail\(51\)" aria-haspopup="dialog">/, 'the whole row is a button');
+  assert.match(rows[1], /onclick="openStageDetail\(52\)"/);
+  assert.match(rows[1], /Stage 2/);
+  assert.match(rows[1], /1 part, 1 photo, job report/, 'the row says what else the stage holds');
+  assert.match(rows[1], /class="stage-preview">Latest</, 'the row previews what was written');
+  assert.doesNotMatch(html, /stage-photos|previewStagePhoto|Inspection &lt;v2>|editLatestStage/, 'photos, report and edit stay in the dialog');
+
+  const openedBefore = opened.length;
+  updateUI.openStageDetail(52);
+  assert.equal(opened.length, openedBefore + 1); assert.equal(opened.at(-1), 'stage-detail');
+  assert.equal(el('#stage-detail-title').textContent, 'Stage 2 · Latest');
+  assert.equal(el('#stage-detail-sub').textContent, 'WO-42 · Press — Leak');
+  const body = el('#stage-detail-body').innerHTML;
+  assert.match(body, /class="stage-message">Latest</, 'the full text');
+  assert.match(body, /<td>&lt;Motor><\/td><td class="cell-num">2<\/td><td class="cell-num">75.00<\/td><td class="cell-num">150.00<\/td>/, 'each part with quantity, unit and line cost');
+  assert.match(body, /Total parts cost<\/td><td class="cell-num">150.00</);
+  assert.match(body, /Out of service/);
+  assert.match(body, /previewStagePhoto\(52, 3, 1, false\)/, 'photos open the large preview');
+  assert.match(body, /<img[^>]*src="\/api\/work-orders\/42\/updates\/52\/photos\/3"/);
+  assert.match(body, /href="\/api\/work-orders\/42\/updates\/52\/report">Download Inspection &lt;v2>.pdf</, 'the attached job report');
+  assert.equal(el('#stage-detail-edit').hidden, false, 'an admin may correct the latest stage');
+
+  updateUI.openStageDetail(51);
+  assert.equal(el('#stage-detail-title').textContent, 'Stage 1');
+  const first = el('#stage-detail-body').innerHTML;
+  assert.match(first, /class="stage-message">First</);
+  assert.match(first, /No parts were used in this stage/);
+  assert.match(first, /No photos or videos/);
+  assert.match(first, /No job report attached/);
+  assert.equal(el('#stage-detail-edit').hidden, true, 'older stages cannot be corrected');
+
+  window.me.role = 'tech';
+  updateUI.openStageDetail(52);
+  assert.equal(el('#stage-detail-edit').hidden, true, 'a technician never sees the edit action');
+  window.me.role = 'admin';
+  updateUI.openStageDetail(999);
+  assert.equal(el('#stage-detail-title').textContent, 'Stage 2 · Latest', 'an unknown stage changes nothing');
+
+  updateUI.openStageDetail(52);
+  updateUI.editStageFromDetail();
+  assert.equal(closed.at(-1), 'stage-detail', 'editing steps out of the details dialog');
+  assert.equal(el('#wa-message').value, 'Latest', 'and opens the latest-stage correction');
+  el('#stage-detail').open = true; // a details dialog left open when another job loads is closed
+  await work.openWorkUpdates(42, true);
+  assert.equal(el('#stage-detail').open, false);
 }
+delete updates[1].report;
 assert.doesNotMatch(el('#wa-history').innerHTML, /editLatestStage\(51\)/);
 updateUI.editLatestStage(51);
 assert.equal(el('#wa-entry').hidden, true);

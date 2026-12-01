@@ -278,8 +278,10 @@ stored `role` values keep the word *user*, because everything else already speak
   summaries show selected items even when collapsed. The action bar and validation errors
   remain visible while the form scrolls. *View updates* opens an oldest-first timeline
   with the original report, fault photo, each stage, and the final closure. Each stage is a
-  compact row (stage, date, author, hours, what it holds and a one-line preview); select it to
-  read the full update, parts, photos and job report, or use *Show all stages in full*. Thumbnails open
+  compact row (stage, date, author, hours, what it holds and a one-line preview). Select a row to
+  open **Stage details**: the full update, machine state, time, each part with its cost and the
+  total, every photo and video, and the attached job report to download; an admin can correct
+  the latest stage from there. Thumbnails open
   a larger preview, and both existing and newly selected photos can be previewed during correction.
 * **An admin can correct or delete only the latest stage.** Open *View updates*, then use the
   pencil beside the latest stage, including on a closed job. Correct its description, time, machine

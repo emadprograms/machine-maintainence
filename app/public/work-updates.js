@@ -18,6 +18,7 @@ export function stageToggleChanged() { stateTouched = true; showToggle($('#wa-ru
 export async function openWorkUpdates(job, viewOnly = false, refresh = () => {}, onPeople = () => {}) {
   if (!job) return;
   refreshAfterUpdate = refresh; rememberPeople = onPeople;
+  closeStageDetail();      // a details dialog from the previous job must not linger
   updatingWork = job.id; updateJob = job; editingStage = null; latestStage = null;
   resetStageGallery(job.id);
   ++updateRun; stateReady = false; stateTouched = false;
@@ -56,40 +57,84 @@ function timeline(updates) {
     <small class="update-meta">${esc(timeLabel(job.created_at))}${job.reported_by ? ` · Reported by ${esc(job.reported_by)}` : ''}</small>
     <p><strong>${esc(job.title)}</strong></p>${job.priority ? `<small>Priority: ${esc(job.priority)}</small>` : ''}${job.notes ? `<p>${esc(job.notes)}</p>` : ''}
     ${job.photo ? `<div class="stage-photo-grid"><button type="button" class="stage-thumbnail" onclick="previewFaultPhoto(${/\.(mp4|mov|webm)$/i.test(job.photo)})" aria-label="Preview fault media">${/\.(mp4|mov|webm)$/i.test(job.photo) ? `<video src="/api/work-orders/${Number(job.id)}/photo" preload="metadata" muted playsinline></video>` : `<img src="/api/work-orders/${Number(job.id)}/photo" alt="" loading="lazy">`}<span>Fault media</span></button></div>` : ''}</article>`;
-  // Each stage is a compact row (label, when, who, hours and a one-line preview)
-  // that opens to the full report. Showing every stage in full made a long job
-  // too tall to scan; showing only the label hid what was written.
+  // The timeline stays compact: each stage is one clickable row with its label,
+  // when, who, hours, what it holds and a one-line preview. Selecting it opens the
+  // stage-details dialog with everything recorded (openStageDetail, below).
+  shownUpdates = updates;
   const stages = updates.map((u, i) => {
     const latest = i === updates.length - 1;
-    const extras = [u.parts?.length && `${groupStageParts(u.parts).length} part${groupStageParts(u.parts).length === 1 ? '' : 's'}`,
-      u.photos?.length && `${u.photos.length} photo${u.photos.length === 1 ? '' : 's'}`, u.report && 'job report'].filter(Boolean);
-    return `<details class="update-entry stage-entry"><summary class="stage-summary">
-      <span class="update-top"><span><strong>Stage ${Number(u.stage)}</strong>${latest ? '<span class="stage-latest">Latest</span>' : ''}</span><span class="stage-toggle-hint" aria-hidden="true"></span></span>
-      <small class="update-meta">${esc(timeLabel(u.created_at))} · ${esc(u.author)} · ${Number(u.hours)} ${Number(u.hours) === 1 ? 'hour' : 'hours'}${extras.length ? ` · ${esc(extras.join(', '))}` : ''}</small>
-      <span class="stage-preview">${esc(u.message)}</span></summary>
-    <div class="stage-body">
-      ${admin && latest ? `<div class="stage-body-actions"><button type="button" class="stage-row-action stage-edit-action" onclick="editLatestStage(${Number(u.id)})" aria-label="Edit latest stage" title="Edit latest stage"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4"/></svg></button></div>` : ''}
-      <p class="stage-message">${esc(u.message)}</p>${u.machine_running == null ? '' : `<small>Machine: ${u.machine_running ? 'running' : 'out of service'}</small>`}
-      ${u.edited_by ? `<small class="update-meta">Edited by ${esc(u.edited_by)}</small>` : ''}
-      ${groupStageParts(u.parts).map((p) => `<p class="hint">${esc(p.part_name)} × ${Number(p.qty)} · ${formatStagePrice(p.unit_price)} each</p>`).join('')}
-      ${historyPhotos(u)}${u.report ? `<p><a href="/api/work-orders/${Number(job.id)}/updates/${Number(u.id)}/report">Job report: ${esc(u.report.original_name)}</a></p>` : ''}
-    </div></details>`;
+    return `<article class="update-entry stage-entry"><button type="button" class="stage-open" onclick="openStageDetail(${Number(u.id)})" aria-haspopup="dialog">
+      <span class="update-top"><span><strong>Stage ${Number(u.stage)}</strong>${latest ? '<span class="stage-latest">Latest</span>' : ''}</span><span class="stage-open-hint">Details</span></span>
+      <span class="update-meta">${esc(timeLabel(u.created_at))} · ${esc(u.author)} · ${hoursLabel(u.hours)}${stageContents(u) ? ` · ${esc(stageContents(u))}` : ''}</span>
+      <span class="stage-preview">${esc(u.message)}</span></button></article>`;
   }).join('');
-  const toggleAll = updates.length > 1
-    ? '<div class="stage-expand-row"><button type="button" class="stage-expand-all" onclick="toggleAllStages(this)" aria-expanded="false">Show all stages in full</button></div>' : '';
   const closure = job.status === 'done' ? `<article class="update-entry timeline-closed"><div class="update-top"><strong>Job closed</strong></div>
     <small class="update-meta">${esc(timeLabel(job.closed_at))}</small>
     ${job.resolution ? `<p>${esc(job.resolution)}</p>` : ''}</article>` : '';
-  return report + toggleAll + (stages || '<p class="hint">No updates yet.</p>') + closure;
+  return report + (stages || '<p class="hint">No updates yet.</p>') + closure;
 }
 
-/** Open or close every stage at once. The button names what a click will do. */
-export function toggleAllStages(button) {
-  const rows = [...($('#wa-history').querySelectorAll?.('details.stage-entry') || [])];
-  const open = !rows.every((row) => row.open);
-  rows.forEach((row) => { row.open = open; });
-  button.setAttribute('aria-expanded', String(open));
-  button.textContent = open ? 'Collapse all stages' : 'Show all stages in full';
+const hoursLabel = (hours) => `${Number(hours)} ${Number(hours) === 1 ? 'hour' : 'hours'}`;
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+/** "2 parts, 3 photos, job report": what a stage holds besides its text. */
+function stageContents(u) {
+  const parts = groupStageParts(u.parts).length, photos = (u.photos || []).length;
+  return [parts && plural(parts, 'part'), photos && plural(photos, 'photo'), u.report && 'job report'].filter(Boolean).join(', ');
+}
+
+// ---- stage details: everything one stage recorded, in its own dialog over the timeline
+let shownUpdates = [], detailStageId = null;
+
+function stageDetailBody(u) {
+  const job = updateJob, parts = groupStageParts(u.parts);
+  const total = parts.reduce((sum, p) => sum + Number(p.qty) * Number(p.unit_price || 0), 0);
+  const facts = [['Recorded', timeLabel(u.created_at)], ['By', u.author], ['Time spent', hoursLabel(u.hours)],
+    ['Machine', u.machine_running == null ? 'Not recorded' : (u.machine_running ? 'Running' : 'Out of service')],
+    ...(u.edited_by ? [['Last edited by', u.edited_by]] : [])];
+  return `<dl class="stage-facts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+    <section class="stage-detail-section"><h4>What was done</h4><p class="stage-message">${esc(u.message)}</p></section>
+    <section class="stage-detail-section"><h4>Spare parts</h4>${parts.length ? `<div class="table-wrap"><table class="table stage-detail-parts">
+      <thead><tr><th>Part</th><th class="cell-num">Qty</th><th class="cell-num">Unit cost</th><th class="cell-num">Cost</th></tr></thead>
+      <tbody>${parts.map((p) => `<tr><td>${esc(p.part_name)}</td><td class="cell-num">${Number(p.qty)}</td><td class="cell-num">${formatStagePrice(p.unit_price)}</td><td class="cell-num">${formatStagePrice(Math.round(Number(p.qty) * Number(p.unit_price || 0) * 100) / 100)}</td></tr>`).join('')}</tbody>
+      <tfoot><tr><td colspan="3">Total parts cost</td><td class="cell-num">${formatStagePrice(Math.round(total * 100) / 100)}</td></tr></tfoot></table></div>` : '<p class="hint">No parts were used in this stage.</p>'}</section>
+    <section class="stage-detail-section"><h4>Photos and videos</h4>${(u.photos || []).length ? historyPhotos(u) : '<p class="hint">No photos or videos.</p>'}</section>
+    <section class="stage-detail-section"><h4>Job report</h4>${u.report
+      ? `<a class="stage-report-link" href="/api/work-orders/${Number(job.id)}/updates/${Number(u.id)}/report">Download ${esc(u.report.original_name)}</a>`
+      : '<p class="hint">No job report attached.</p>'}</section>`;
+}
+
+/** Open the full record of one stage. Photos open the existing large preview on top. */
+export function openStageDetail(stageId) {
+  const u = shownUpdates.find((s) => Number(s.id) === Number(stageId));
+  if (!u || !updateJob) return;
+  detailStageId = u.id;
+  const latest = latestStage && Number(latestStage.id) === Number(u.id);
+  $('#stage-detail-title').textContent = `Stage ${Number(u.stage)}${latest ? ' · Latest' : ''}`;
+  $('#stage-detail-sub').textContent = `${updateJob.code ? `${updateJob.code} · ` : ''}${updateJob.equipment_name} — ${updateJob.title}`;
+  $('#stage-detail-body').innerHTML = stageDetailBody(u);
+  // Only the latest stage can be corrected, and only by an administrator.
+  $('#stage-detail-edit').hidden = !(window.me?.role === 'admin' && latest);
+  if (!$('#stage-detail').open) openForm('stage-detail');
+}
+
+export function closeStageDetail() {
+  detailStageId = null;
+  if ($('#stage-detail').open) closeForm('stage-detail');
+}
+
+/** Correcting happens in the updates dialog underneath, so this one steps aside. */
+export function editStageFromDetail() {
+  const id = detailStageId;
+  closeStageDetail();
+  if (id != null) editLatestStage(id);
+}
+
+/** After the timeline reloads, an open details dialog shows the fresh record, or
+ *  closes if that stage no longer exists (deleted by a correction). */
+function refreshStageDetail() {
+  if (detailStageId == null || !$('#stage-detail').open) return;
+  if (shownUpdates.some((s) => Number(s.id) === Number(detailStageId))) openStageDetail(detailStageId);
+  else closeStageDetail();
 }
 
 // Independent lookups prevent a failed history, people or machine request from
@@ -124,6 +169,7 @@ export async function retryWorkUpdateLoading() {
     latestStage = updates.at(-1) || null;
     $('#wa-history-count').textContent = updates.length ? `${updates.length} ${updates.length === 1 ? 'update' : 'updates'}` : 'No updates yet';
     $('#wa-history').innerHTML = timeline(updates);
+    refreshStageDetail();
     if (!editingStage) $('#wa-stage-title').textContent = `Stage ${latestStage ? Number(latestStage.stage) + 1 : 1}`;
     historyReady = true; refresh();
   }).catch((e) => {
@@ -289,4 +335,5 @@ export async function deleteLatestStage() {
   } finally { $('#wa-delete').disabled = false; }
 }
 
-Object.assign(window, { toggleAllStages, editLatestStage, deleteLatestStage, stageToggleChanged, stagePhotoSelectionChanged, stageReportSelectionChanged, clearStageReportSelection });
+$('#work-assign').addEventListener?.('close', () => { if (!$('#work-assign').open) closeStageDetail(); });
+Object.assign(window, { openStageDetail, closeStageDetail, editStageFromDetail, editLatestStage, deleteLatestStage, stageToggleChanged, stagePhotoSelectionChanged, stageReportSelectionChanged, clearStageReportSelection });

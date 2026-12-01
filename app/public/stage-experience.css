@@ -30,26 +30,43 @@
 .update-entry .update-meta { line-height: 1.45; }
 .update-entry > p:not(.hint) { margin: 11px 0; line-height: 1.5; }
 .update-entry > .hint { margin: 5px 0; }
-/* A stage is a compact row that opens to the full report. */
+/* A stage is one clickable row; its full record opens in #stage-detail. */
 .stage-entry { padding: 0; }
-.stage-summary { display: block; list-style: none; cursor: pointer; padding: 13px 16px; border-radius: 10px; }
-.stage-summary::-webkit-details-marker { display: none; }
-.stage-summary:hover { background: #f7f9fc; }
-.stage-summary:focus-visible { outline: 2px solid #4c86c5; outline-offset: -2px; }
-.stage-summary .update-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0; }
-.stage-toggle-hint::after { content: ''; display: inline-block; width: 8px; height: 8px; border-right: 2px solid #7b8a9c; border-bottom: 2px solid #7b8a9c; transform: rotate(45deg); margin: 0 4px 3px 0; transition: transform .15s ease; }
-.stage-entry[open] .stage-toggle-hint::after { transform: rotate(-135deg); margin-bottom: -3px; }
-.stage-preview { display: block; margin-top: 6px; color: #3b4a5c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.stage-entry[open] .stage-preview { display: none; }
-.stage-body { padding: 0 16px 15px; border-top: 1px solid #eef2f6; }
-.stage-body > p:not(.hint) { margin: 11px 0; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
-.stage-body > .hint { margin: 5px 0; }
-.stage-body > small { display: block; color: var(--soft); }
-.stage-body-actions { display: flex; justify-content: flex-end; padding-top: 8px; margin-bottom: -8px; }
-.stage-expand-row { display: flex; justify-content: flex-end; }
-.stage-expand-all { border: 0; background: transparent; color: #075dae; font-weight: 600; font-size: 13px; padding: 2px 4px; cursor: pointer; }
-.stage-expand-all:hover { text-decoration: underline; }
-@media (prefers-reduced-motion: reduce) { .stage-toggle-hint::after { transition: none; } }
+.stage-open { display: grid; gap: 5px; width: 100%; padding: 13px 16px; border: 0; border-radius: 10px; background: transparent;
+  color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.stage-open:hover { background: #f5f8fc; }
+.stage-open:focus-visible { outline: 2px solid #4c86c5; outline-offset: -2px; }
+.stage-open .update-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0; }
+.stage-open .update-meta { margin: 0; }
+.stage-open-hint { flex: none; color: #075dae; font-size: 12px; font-weight: 600; }
+.stage-open-hint::after { content: ''; display: inline-block; width: 6px; height: 6px; margin-left: 6px; border-top: 2px solid currentColor;
+  border-right: 2px solid currentColor; transform: rotate(45deg); vertical-align: 1px; }
+.stage-open:hover .stage-open-hint { text-decoration: underline; }
+.stage-preview { display: block; min-width: 0; color: #3b4a5c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Stage details: a dialog over the timeline with everything one stage recorded. */
+#stage-detail { width: min(680px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); border: 0; border-radius: 14px; padding: 0;
+  overflow: hidden; background: #fff; box-shadow: 0 24px 60px #10182855; }
+#stage-detail::backdrop { background: #10182880; }
+.stage-detail-sheet { display: flex; flex-direction: column; max-height: calc(100dvh - 24px); }
+.stage-detail-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 16px 20px 12px; border-bottom: 1px solid #eef2f6; }
+.stage-detail-heading { min-width: 0; }
+.stage-detail-head h3 { margin: 0; font-size: 18px; }
+#stage-detail-sub { margin: 3px 0 0; color: #687586; font-size: 13px; overflow-wrap: anywhere; }
+.stage-detail-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 16px 20px 18px; display: grid; gap: 18px; }
+.stage-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px 16px; margin: 0;
+  padding: 12px 14px; border-radius: 10px; background: #f5f7fa; }
+.stage-facts dt { color: #687586; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.stage-facts dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+.stage-detail-section h4 { margin: 0 0 8px; font-size: 13px; color: #3b4a5c; }
+.stage-detail-section .stage-message { margin: 0; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.stage-detail-section .hint { margin: 0; }
+.stage-detail-parts tfoot td { font-weight: 600; border-top: 1px solid #e0e7ef; }
+.stage-report-link { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border: 1px solid #d8e2ed; border-radius: 8px;
+  color: #075dae; font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
+.stage-report-link:hover { background: #f0f6fd; }
+.stage-detail-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; padding: 12px 20px; border-top: 1px solid #eef2f6; }
+@media (max-width: 520px) { .stage-detail-head, .stage-detail-body, .stage-detail-actions { padding-left: 16px; padding-right: 16px; } }
 .stage-photo-grid, .stage-photos { display: flex; flex-wrap: wrap; gap: 10px; }
 .stage-photo-grid:not(:empty) { margin-top: 12px; }
 .stage-photo-card { display: grid; align-content: start; gap: 7px; max-width: 130px; }

@@ -6,26 +6,29 @@ date: 2026-12-01
 
 # Expandable stages in the View updates timeline — summary
 
-## Delivered
-- `public/work-updates.js`: every stage in the timeline is a `<details>` row. The row shows
-  Stage N, the Latest badge, date · author · hours · what the stage holds (parts, photos, job
-  report) and a one-line preview of the text. Opening it shows the full text, machine state,
-  edit note, parts, photos and the job-report link. The admin's edit button moved into the
-  opened body, so it no longer sits inside the clickable row.
-- "Show all stages in full" / "Collapse all stages" button above the stages when there are two
-  or more (`toggleAllStages`, exposed on `window`).
-- The problem report and closure entries are unchanged (always fully visible).
-- `public/stage-experience.css`: row, chevron, ellipsis preview, body and button styles;
-  reduced-motion respected.
-- `app/README.md`: the View updates paragraph describes the rows and Show all.
+## Delivered (final, after the owner's revision)
+- `public/work-updates.js`: each stage in the timeline is a compact row rendered as one button
+  (`openStageDetail(id)`): Stage N, Latest badge, date · author · hours · what it holds (parts,
+  photos, job report) and a one-line preview.
+- New **Stage details** dialog (`#stage-detail` in `index.html`): recorded / by / time spent / machine
+  state / last edited by, the full text, a parts table (qty, unit cost, line cost, total), photos
+  and videos (thumbnails open the existing large preview on top), the job report as a download
+  link, and *Edit this stage* for an admin on the latest stage (closes the dialog and opens the
+  existing correction). It refreshes when the timeline reloads and closes when another job opens
+  or the updates dialog closes.
+- The first version of this task (stages expanding in place, *Show all stages in full*) was
+  replaced the same day; nothing of it remains.
+- Styles in `public/stage-experience.css`; `app/README.md` updated.
 
 ## Verification
-- `scripts/work-ui-test.js` gains checks: stages are expandable rows, the preview and the full
-  text are present in the right places, parts/photo counts appear in the row, the edit button is
-  outside the summary, and Show all opens then closes every stage with the right label and
-  `aria-expanded`. With the previous `work-updates.js` restored, the first new check fails.
-- Smoke suite: 710 passed, 0 failed.
-- Not visually checked in a browser in this session (headless Edge hung); the owner checks it live.
+- `scripts/work-ui-test.js`: rows are buttons calling `openStageDetail(id)`; photos, report and the
+  edit action are not in the timeline; the dialog shows title, job line, full text, parts with line
+  and total cost, machine state, photo previews and the report link; older stages and technicians
+  get no edit action; an unknown id changes nothing; Edit steps out into the correction; a dialog
+  left open is closed when another job loads. Both earlier versions of `work-updates.js` fail it.
+- Smoke suite: 710 passed, 0 failed (the new dialog follows the "every dialog has a Close button" rule).
+- Visual check in headless Edge with sample data at desktop and about 510px wide: rows, dialog,
+  parts table and actions fit (headless Edge cannot go narrower than about 500px).
 
 ## Note
 The owner reported seeing only the "Stage 1" label. The stage text was confirmed stored and

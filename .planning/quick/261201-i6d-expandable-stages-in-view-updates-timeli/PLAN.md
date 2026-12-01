@@ -27,3 +27,16 @@ technician") and `GET /api/work-orders/:id/updates` returns it; the timeline mar
 4. Tests: extend `scripts/work-ui-test.js` (stage rows are `<details>`, full text inside,
    preview present, edit button outside summary, show-all toggles every row); keep all suites green.
 5. Commit.
+
+## Revision (owner feedback, same day)
+"Not what I had in mind: the labels should be clickable and open another dialog with everything —
+the attached report, the pictures and everything else. The compact rows should be the default."
+
+1. Timeline rows: each stage is one `<button class="stage-open">` (whole row clickable) with label,
+   Latest badge, date · author · hours · contents, one-line preview. No expanding, no Show all.
+2. New `#stage-detail` dialog (index.html): facts (recorded, by, time, machine, edited by), full text,
+   parts table with unit/line cost and total, photos (open the existing large preview), job report
+   download, Edit this stage (admin, latest only) and Close.
+3. Lifecycle: refresh the open dialog after the timeline reloads; close it when another job opens
+   or the updates dialog closes.
+4. Tests in work-ui-test.js; visual check at desktop and narrow widths.
