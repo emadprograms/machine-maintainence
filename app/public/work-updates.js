@@ -56,16 +56,40 @@ function timeline(updates) {
     <small class="update-meta">${esc(timeLabel(job.created_at))}${job.reported_by ? ` · Reported by ${esc(job.reported_by)}` : ''}</small>
     <p><strong>${esc(job.title)}</strong></p>${job.priority ? `<small>Priority: ${esc(job.priority)}</small>` : ''}${job.notes ? `<p>${esc(job.notes)}</p>` : ''}
     ${job.photo ? `<div class="stage-photo-grid"><button type="button" class="stage-thumbnail" onclick="previewFaultPhoto(${/\.(mp4|mov|webm)$/i.test(job.photo)})" aria-label="Preview fault media">${/\.(mp4|mov|webm)$/i.test(job.photo) ? `<video src="/api/work-orders/${Number(job.id)}/photo" preload="metadata" muted playsinline></video>` : `<img src="/api/work-orders/${Number(job.id)}/photo" alt="" loading="lazy">`}<span>Fault media</span></button></div>` : ''}</article>`;
-  const stages = updates.map((u, i) => `<article class="update-entry"><div class="update-top"><div><strong>Stage ${Number(u.stage)}</strong>${i === updates.length - 1 ? '<span class="stage-latest">Latest</span>' : ''}</div>
-      ${admin && i === updates.length - 1 ? `<button type="button" class="stage-row-action stage-edit-action" onclick="editLatestStage(${Number(u.id)})" aria-label="Edit latest stage" title="Edit latest stage"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4"/></svg></button>` : ''}</div>
-    <small class="update-meta">${esc(timeLabel(u.created_at))} · ${esc(u.author)} · ${Number(u.hours)} ${Number(u.hours) === 1 ? 'hour' : 'hours'}${u.edited_by ? ` · Edited by ${esc(u.edited_by)}` : ''}</small>
-    <p>${esc(u.message)}</p>${u.machine_running == null ? '' : `<small>Machine: ${u.machine_running ? 'running' : 'out of service'}</small>`}
-    ${groupStageParts(u.parts).map((p) => `<p class="hint">${esc(p.part_name)} × ${Number(p.qty)} · ${formatStagePrice(p.unit_price)} each</p>`).join('')}
-    ${historyPhotos(u)}${u.report ? `<p><a href="/api/work-orders/${Number(job.id)}/updates/${Number(u.id)}/report">Job report: ${esc(u.report.original_name)}</a></p>` : ''}</article>`).join('');
+  // Each stage is a compact row (label, when, who, hours and a one-line preview)
+  // that opens to the full report. Showing every stage in full made a long job
+  // too tall to scan; showing only the label hid what was written.
+  const stages = updates.map((u, i) => {
+    const latest = i === updates.length - 1;
+    const extras = [u.parts?.length && `${groupStageParts(u.parts).length} part${groupStageParts(u.parts).length === 1 ? '' : 's'}`,
+      u.photos?.length && `${u.photos.length} photo${u.photos.length === 1 ? '' : 's'}`, u.report && 'job report'].filter(Boolean);
+    return `<details class="update-entry stage-entry"><summary class="stage-summary">
+      <span class="update-top"><span><strong>Stage ${Number(u.stage)}</strong>${latest ? '<span class="stage-latest">Latest</span>' : ''}</span><span class="stage-toggle-hint" aria-hidden="true"></span></span>
+      <small class="update-meta">${esc(timeLabel(u.created_at))} · ${esc(u.author)} · ${Number(u.hours)} ${Number(u.hours) === 1 ? 'hour' : 'hours'}${extras.length ? ` · ${esc(extras.join(', '))}` : ''}</small>
+      <span class="stage-preview">${esc(u.message)}</span></summary>
+    <div class="stage-body">
+      ${admin && latest ? `<div class="stage-body-actions"><button type="button" class="stage-row-action stage-edit-action" onclick="editLatestStage(${Number(u.id)})" aria-label="Edit latest stage" title="Edit latest stage"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4"/></svg></button></div>` : ''}
+      <p class="stage-message">${esc(u.message)}</p>${u.machine_running == null ? '' : `<small>Machine: ${u.machine_running ? 'running' : 'out of service'}</small>`}
+      ${u.edited_by ? `<small class="update-meta">Edited by ${esc(u.edited_by)}</small>` : ''}
+      ${groupStageParts(u.parts).map((p) => `<p class="hint">${esc(p.part_name)} × ${Number(p.qty)} · ${formatStagePrice(p.unit_price)} each</p>`).join('')}
+      ${historyPhotos(u)}${u.report ? `<p><a href="/api/work-orders/${Number(job.id)}/updates/${Number(u.id)}/report">Job report: ${esc(u.report.original_name)}</a></p>` : ''}
+    </div></details>`;
+  }).join('');
+  const toggleAll = updates.length > 1
+    ? '<div class="stage-expand-row"><button type="button" class="stage-expand-all" onclick="toggleAllStages(this)" aria-expanded="false">Show all stages in full</button></div>' : '';
   const closure = job.status === 'done' ? `<article class="update-entry timeline-closed"><div class="update-top"><strong>Job closed</strong></div>
     <small class="update-meta">${esc(timeLabel(job.closed_at))}</small>
     ${job.resolution ? `<p>${esc(job.resolution)}</p>` : ''}</article>` : '';
-  return report + (stages || '<p class="hint">No updates yet.</p>') + closure;
+  return report + toggleAll + (stages || '<p class="hint">No updates yet.</p>') + closure;
+}
+
+/** Open or close every stage at once. The button names what a click will do. */
+export function toggleAllStages(button) {
+  const rows = [...($('#wa-history').querySelectorAll?.('details.stage-entry') || [])];
+  const open = !rows.every((row) => row.open);
+  rows.forEach((row) => { row.open = open; });
+  button.setAttribute('aria-expanded', String(open));
+  button.textContent = open ? 'Collapse all stages' : 'Show all stages in full';
 }
 
 // Independent lookups prevent a failed history, people or machine request from
@@ -265,4 +289,4 @@ export async function deleteLatestStage() {
   } finally { $('#wa-delete').disabled = false; }
 }
 
-Object.assign(window, { editLatestStage, deleteLatestStage, stageToggleChanged, stagePhotoSelectionChanged, stageReportSelectionChanged, clearStageReportSelection });
+Object.assign(window, { toggleAllStages, editLatestStage, deleteLatestStage, stageToggleChanged, stagePhotoSelectionChanged, stageReportSelectionChanged, clearStageReportSelection });

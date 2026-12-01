@@ -579,6 +579,35 @@ assert.match(el('#wa-history').innerHTML, /<img[^>]*src="\/api\/work-orders\/42\
 assert.match(el('#wa-history').innerHTML, /stage-edit-action[\s\S]*<svg/);
 assert.ok(el('#wa-history').innerHTML.indexOf('Problem reported') < el('#wa-history').innerHTML.indexOf('Stage 1'));
 assert.ok(el('#wa-history').innerHTML.indexOf('Stage 1') < el('#wa-history').innerHTML.indexOf('Stage 2'));
+// Each stage is a compact row that opens to the full report (261201-i6d): the
+// row shows the label, who, when and a preview; the body holds everything written.
+{
+  const html = el('#wa-history').innerHTML;
+  const rows = [...html.matchAll(/<details class="update-entry stage-entry">([\s\S]*?)<\/details>/g)].map((m) => m[1]);
+  assert.equal(rows.length, 2, 'every stage is an expandable row');
+  const [summary2, body2] = rows[1].split('</summary>');
+  assert.match(summary2, /Stage 2/);
+  assert.match(summary2, /class="stage-preview">Latest</, 'the row previews what was written');
+  assert.match(summary2, /1 part, 1 photo/, 'the row says what else the stage holds');
+  assert.match(body2, /class="stage-message">Latest</, 'the full text is in the opened stage');
+  assert.match(body2, /&lt;Motor> × 2/);
+  assert.match(body2, /out of service/);
+  assert.doesNotMatch(summary2, /editLatestStage/, 'the edit button is not inside the clickable row');
+  assert.match(body2, /editLatestStage\(52\)/);
+  assert.match(rows[0].split('</summary>')[1], /class="stage-message">First</);
+  assert.match(html, /onclick="toggleAllStages\(this\)"[^>]*>Show all stages in full</);
+  const fakeRows = [{ open: false }, { open: true }];
+  el('#wa-history').querySelectorAll = (selector) => (selector === 'details.stage-entry' ? fakeRows : []);
+  const allButton = { attrs: {}, textContent: '', setAttribute(k, v) { this.attrs[k] = v; } };
+  updateUI.toggleAllStages(allButton);
+  assert.deepEqual(fakeRows.map((r) => r.open), [true, true], 'show all opens every stage');
+  assert.equal(allButton.attrs['aria-expanded'], 'true');
+  assert.equal(allButton.textContent, 'Collapse all stages');
+  updateUI.toggleAllStages(allButton);
+  assert.deepEqual(fakeRows.map((r) => r.open), [false, false], 'and then closes every stage');
+  assert.equal(allButton.textContent, 'Show all stages in full');
+  delete el('#wa-history').querySelectorAll;
+}
 assert.doesNotMatch(el('#wa-history').innerHTML, /editLatestStage\(51\)/);
 updateUI.editLatestStage(51);
 assert.equal(el('#wa-entry').hidden, true);

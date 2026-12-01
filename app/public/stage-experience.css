@@ -30,6 +30,26 @@
 .update-entry .update-meta { line-height: 1.45; }
 .update-entry > p:not(.hint) { margin: 11px 0; line-height: 1.5; }
 .update-entry > .hint { margin: 5px 0; }
+/* A stage is a compact row that opens to the full report. */
+.stage-entry { padding: 0; }
+.stage-summary { display: block; list-style: none; cursor: pointer; padding: 13px 16px; border-radius: 10px; }
+.stage-summary::-webkit-details-marker { display: none; }
+.stage-summary:hover { background: #f7f9fc; }
+.stage-summary:focus-visible { outline: 2px solid #4c86c5; outline-offset: -2px; }
+.stage-summary .update-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0; }
+.stage-toggle-hint::after { content: ''; display: inline-block; width: 8px; height: 8px; border-right: 2px solid #7b8a9c; border-bottom: 2px solid #7b8a9c; transform: rotate(45deg); margin: 0 4px 3px 0; transition: transform .15s ease; }
+.stage-entry[open] .stage-toggle-hint::after { transform: rotate(-135deg); margin-bottom: -3px; }
+.stage-preview { display: block; margin-top: 6px; color: #3b4a5c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stage-entry[open] .stage-preview { display: none; }
+.stage-body { padding: 0 16px 15px; border-top: 1px solid #eef2f6; }
+.stage-body > p:not(.hint) { margin: 11px 0; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.stage-body > .hint { margin: 5px 0; }
+.stage-body > small { display: block; color: var(--soft); }
+.stage-body-actions { display: flex; justify-content: flex-end; padding-top: 8px; margin-bottom: -8px; }
+.stage-expand-row { display: flex; justify-content: flex-end; }
+.stage-expand-all { border: 0; background: transparent; color: #075dae; font-weight: 600; font-size: 13px; padding: 2px 4px; cursor: pointer; }
+.stage-expand-all:hover { text-decoration: underline; }
+@media (prefers-reduced-motion: reduce) { .stage-toggle-hint::after { transition: none; } }
 .stage-photo-grid, .stage-photos { display: flex; flex-wrap: wrap; gap: 10px; }
 .stage-photo-grid:not(:empty) { margin-top: 12px; }
 .stage-photo-card { display: grid; align-content: start; gap: 7px; max-width: 130px; }
