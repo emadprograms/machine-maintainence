@@ -31,3 +31,6 @@ date: 2026-12-01
   bordered strip on paper.
 - `scripts/print-ui-test.js` checks each header field and that the section is gone; fails on the
   previous page. Smoke 711/0. Checked on screen (desktop, ~510px) and as print-to-PDF.
+
+## Follow-up: open jobs
+- Closed reads "Not yet, job still open" for an unfinished job instead of "Not recorded"; a completed job keeps its closing time. Covered in print-ui-test.js (fails on the previous page). Smoke 711/0.

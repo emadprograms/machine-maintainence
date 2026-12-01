@@ -66,6 +66,8 @@ assert.match(document.title, /WO-42/);
   setup('?id=42', { ...full, job: { ...full.job, status: 'in_progress', closed_at: null } });
   await import('../public/print-job.js?open');
   assert.match(root.innerHTML, /<dt>Open so far<\/dt><dd>4 days 1 hour<\/dd>/, 'an open job counts to the moment it was printed');
+  assert.match(root.innerHTML, /<dt>Closed<\/dt><dd>Not yet, job still open<\/dd>/, 'an unfinished job is not shown as missing a date');
+  assert.match(html, /<dt>Closed<\/dt><dd>2026-01-03 18:30/, 'a completed job shows when it was closed');
 }
 setup('?id=42', { job: { ...job, last_reported_running: null, photo: null, verified_by: null, resolution: null }, cost_basis: 'parts', parts: [], updates: [] });
 await import('../public/print-job.js?empty');
