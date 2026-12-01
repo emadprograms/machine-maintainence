@@ -1157,12 +1157,15 @@ ok('the sidebar filters on the same adminOnly flag',
   /adminOnly/.test(appUrl) && /p\.adminOnly/.test(appUrl),
   'role filtering must reuse PAGES, not a second list');
 
-ok('the collapsed state is read defensively', /try \{[\s\S]{0,120}localStorage\.getItem/.test(shellSrc));
-ok('the collapsed state is written defensively', /try \{[\s\S]{0,140}localStorage\.setItem/.test(shellSrc));
+ok('the sidebar starts expanded on every page load', /let collapsedState = false;/.test(shellSrc));
+ok('the collapsed state is never saved to the browser', !/localStorage/.test(shellSrc),
+  'a stored preference would reopen the sidebar collapsed');
 ok('the current screen is announced with aria-current', /aria-current/.test(shellSrc));
 ok('every entry carries an accessible name', /aria-label="\$\{p\.label\}"/.test(shellSrc));
 ok('the toggle reports its state with aria-expanded', /aria-expanded/.test(shellSrc));
 const shellCss = readFileSync(join(root, 'public', 'app.css'), 'utf8');
+ok('the collapsed arrow stays to the right of the monogram',
+  !/#sidebar\.collapsed \.side-brand\s*\{[^}]*flex-direction:\s*column/.test(shellCss));
 const sidebarStyle = (shellCss.match(/#sidebar\s*\{([^}]*)\}/) || [])[1] || '';
 const sidebarWidth = Number((sidebarStyle.match(/width:\s*(\d+)px/) || [])[1]);
 ok('the expanded sidebar uses a compact width and keeps its collapsed rail',
@@ -1172,7 +1175,7 @@ ok('the compact brand and collapse button share one row',
   /\.side-brand\s*\{[^}]*display:\s*flex;/.test(shellCss)
   && !/\.side-brand\s*\{[^}]*flex-wrap:\s*wrap/.test(shellCss)
   && /\.side-home\s*\{[^}]*flex:\s*1;/.test(shellCss)
-  && /\.side-toggle\s*\{[^}]*width:\s*30px/.test(shellCss));
+  && /\.side-toggle\s*\{[^}]*width:\s*22px/.test(shellCss));
 ok('the dashboard brand grows slightly on hover while respecting reduced motion',
   /prefers-reduced-motion:\s*no-preference/.test(shellCss)
   && /\.side-home:hover\s*\{[^}]*transform:\s*scale\(1\.035\)/.test(shellCss)
@@ -1183,8 +1186,8 @@ ok('the sidebar toggle is above navigation and does not get pushed to the bottom
   && !/\.side-toggle \{[^}]*margin-top:\s*auto/.test(shellCss)
   && /\.side-nav \{[^}]*overflow-y:\s*auto/.test(shellCss));
 const sidebarButton = (shellSrc.match(/<button class="side-toggle"[\s\S]*?<\/button>/) || [''])[0];
-ok('the sidebar uses an icon-only panel control with accessible action names',
-  /<rect /.test(sidebarButton) && /class="side-chevron"/.test(sidebarButton)
+ok('the sidebar uses a plain arrow control with accessible action names',
+  !/<rect /.test(sidebarButton) && /class="side-chevron"/.test(sidebarButton)
   && /<div class="side-brand">[\s\S]*?class="side-toggle"[\s\S]*?<\/div>/.test(shellSrc)
   && sidebarButton.replace(/<[^>]*>/g, '').trim() === ''
   && sidebarButton.includes('aria-label=') && sidebarButton.includes('title=')

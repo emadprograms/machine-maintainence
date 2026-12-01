@@ -2,7 +2,7 @@
 // exercised with a real browser in the quick-task verification.
 import assert from 'node:assert/strict';
 const handlers = {};
-let stored = null, storageBlocked = false, markup = '', links = [], toggle, home;
+let markup = '', links = [], toggle, home;
 const classes = new Set();
 const classList = { contains: (name) => classes.has(name), toggle(name, on) { if (on) classes.add(name); else classes.delete(name); } };
 function button(dataset = {}, attrs = {}) {
@@ -21,8 +21,8 @@ const sidebar = { classList, set innerHTML(html) {
 }, get innerHTML() { return markup; }, querySelectorAll: () => links, querySelector: (selector) => selector === '.side-home' ? home : toggle };
 globalThis.document = { getElementById: () => sidebar, querySelector: (selector) => selector === '#sidebar .side-home' ? home : toggle, querySelectorAll: () => links,
   addEventListener: (event, handler) => { handlers[event] = handler; } };
-globalThis.localStorage = { getItem() { if (storageBlocked) throw Error('denied'); return stored; },
-  setItem(_key, value) { if (storageBlocked) throw Error('denied'); stored = value; } };
+// Any use of browser storage fails here: the sidebar must not save its state.
+globalThis.localStorage = { getItem() { throw Error('sidebar must not read storage'); }, setItem() { throw Error('sidebar must not write storage'); } };
 const shell = await import('../public/shell.js');
 const pages = [{ key: 'work', label: 'Work orders' }];
 let visited = '';
@@ -38,21 +38,23 @@ assert.ok(markup.indexOf('class="side-brand"') < markup.indexOf('class="side-tog
 assert.ok(markup.indexOf('class="side-toggle"') < markup.indexOf('class="side-nav"'));
 assert.match(markup.match(/<div class="side-brand">[\s\S]*?<\/div>/)[0], /class="side-toggle"/);
 const buttonMarkup = markup.match(/<button class="side-toggle"[\s\S]*?<\/button>/)[0];
-assert.match(buttonMarkup, /<rect /); assert.match(buttonMarkup, /class="side-chevron"/);
+assert.doesNotMatch(buttonMarkup, /<rect /); assert.match(buttonMarkup, /class="side-chevron"/); // a plain arrow, no panel frame
+assert.equal((buttonMarkup.match(/<path /g) || []).length, 1);
 assert.equal(buttonMarkup.replace(/<[^>]*>/g, '').trim(), ''); // icon only; name remains accessible
+assert.equal(classes.has('collapsed'), false); // a fresh page load starts expanded
 assert.equal(toggle.attrs['aria-expanded'], 'true'); assert.equal(toggle.attrs['aria-label'], 'Collapse sidebar');
-toggle.click(); assert.equal(classes.has('collapsed'), true); assert.equal(stored, '1');
+toggle.click(); assert.equal(classes.has('collapsed'), true);
 assert.equal(toggle.attrs['aria-expanded'], 'false'); assert.equal(toggle.attrs['aria-label'], 'Expand sidebar'); assert.equal(toggle.attrs.title, 'Expand sidebar');
 render(); assert.equal(classes.has('collapsed'), true); assert.equal(toggle.attrs['aria-expanded'], 'false');
 let prevented = false; handlers.keydown({ ctrlKey: true, metaKey: false, key: 'b', preventDefault() { prevented = true; } });
-assert.equal(prevented, true); assert.equal(stored, '0'); assert.equal(toggle.attrs['aria-label'], 'Collapse sidebar');
+assert.equal(prevented, true); assert.equal(classes.has('collapsed'), false); assert.equal(toggle.attrs['aria-label'], 'Collapse sidebar');
 links[0].click(); assert.equal(visited, 'work'); shell.markCurrent('work');
 assert.equal(links[0].classList.contains('on'), true); assert.equal(links[0].attrs['aria-current'], 'page');
 assert.equal(home.attrs['aria-current'], undefined);
 shell.markCurrent('dashboard'); assert.equal(home.attrs['aria-current'], 'page'); assert.equal(home.classList.contains('on'), true);
 assert.equal(links[0].attrs['aria-current'], undefined);
 home.click(); assert.equal(visited, 'dashboard');
-storageBlocked = true; render(); assert.equal(classes.has('collapsed'), false); toggle.click();
+render(); assert.equal(classes.has('collapsed'), false); toggle.click();
 assert.equal(classes.has('collapsed'), true); assert.equal(toggle.attrs['aria-label'], 'Expand sidebar');
 home.click(); assert.equal(visited, 'dashboard');
 console.log('Sidebar interactions passed');

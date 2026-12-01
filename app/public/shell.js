@@ -21,23 +21,17 @@ const ICONS = {
   backup: '<path d="M12 3v12M7 10l5 5 5-5M4 19h16"/>',
 };
 
-// Cosmetic state, so it lives in the browser and never touches the server. If
-// storage is unavailable — private mode, a locked-down profile — the sidebar
-// simply starts expanded. A broken preference must not break the app.
-const COLLAPSE_KEY = 'mm.sidebar.collapsed';
+// The sidebar always opens expanded. Collapsing lasts until the page is reloaded:
+// it is kept in memory only, so a rebuild (after sign-in, say) keeps it, but it
+// is never saved and a new visit starts with the full labels visible.
+let collapsedState = false;
 
 function readCollapsed() {
-  try {
-    return localStorage.getItem(COLLAPSE_KEY) === '1';
-  } catch {
-    return false;
-  }
+  return collapsedState;
 }
 
 function writeCollapsed(value) {
-  try {
-    localStorage.setItem(COLLAPSE_KEY, value ? '1' : '0');
-  } catch { /* the preference is a nicety; failing to save it is not an error */ }
+  collapsedState = value;
 }
 
 function icon(name) {
@@ -79,9 +73,8 @@ export function renderShell({ pages, current, onNavigate }) {
               aria-label="${collapsed ? 'Expand sidebar' : 'Collapse sidebar'}"
               title="${collapsed ? 'Expand sidebar' : 'Collapse sidebar'}">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none"
-             stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/>
-          <path class="side-chevron" d="M16 9l-3 3 3 3"/>
+             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path class="side-chevron" d="M15 6l-6 6 6 6"/>
         </svg>
       </button>
     </div>
