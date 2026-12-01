@@ -23,3 +23,11 @@ date: 2026-12-01
   signed-in user and `stops_machine`. Fails with the old route. Smoke: 711 passed, 0 failed.
 - Rendered the real page with sample data: screen screenshot and Edge print-to-PDF (2 pages) both
   checked by eye.
+
+## Follow-up: machine details in the header (owner request, same day)
+- The print header now carries the machine's barcode, model, serial number, manufacturer,
+  category and location under the job number and machine name ("—" when blank); the separate
+  Machine details section was removed so they print once. Two columns on narrow screens; a
+  bordered strip on paper.
+- `scripts/print-ui-test.js` checks each header field and that the section is gone; fails on the
+  previous page. Smoke 711/0. Checked on screen (desktop, ~510px) and as print-to-PDF.

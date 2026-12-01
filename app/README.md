@@ -292,8 +292,9 @@ stored `role` values keep the word *user*, because everything else already speak
   Deleting the only stage of an in-progress job returns that job to open. Photo files are
   removed after the database commit; a storage failure is logged and the admin is warned to
   remove the named leftover files manually. Backups made before deletion are not affected.
-* **Print or save a complete work order as a PDF.** Choose *Print job* in the work order's ⋯ menu, in the *View updates* dialog, or beside the job in either history tab; or open **Work order history → Additional reports** and select it. A fresh local print view includes the original report (with whether it stops the machine),
-  when work started, machine details, every stage with its parts, line costs and stage subtotal,
+* **Print or save a complete work order as a PDF.** Choose *Print job* in the work order's ⋯ menu, in the *View updates* dialog, or beside the job in either history tab; or open **Work order history → Additional reports** and select it. A fresh local print view opens with the job number, machine, status and the machine's barcode,
+  model, serial number, manufacturer, category and location in its header, then the original
+  report (with whether it stops the machine), when work started, every stage with its parts, line costs and stage subtotal,
   fault/stage photos, closure, how long the job was open, totals, sign-off lines for the
   technician and the supervisor, and when and by whom it was printed. Videos and attached job
   reports are named on paper ("view it in the app") and stay clickable on screen. Blank

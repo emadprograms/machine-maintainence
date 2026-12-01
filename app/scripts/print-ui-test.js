@@ -39,6 +39,13 @@ assert.match(document.title, /WO-42/);
       parts: [{ part_name: 'Seal', qty: 1, unit_price: 1.005 }, { part_name: 'Bolt', qty: 2, unit_price: 3.25 }] }] };
   setup('?id=42', full); const page = await import('../public/print-job.js?full'); const html = root.innerHTML;
   assert.match(html, /<dt>Stops the machine<\/dt><dd>Yes<\/dd>/);
+  // The header names the machine and its details; they are not repeated in a section.
+  const head = html.match(/<header class="print-head">[\s\S]*?<\/header>/)?.[0] || '';
+  for (const [label, shown] of [['Barcode', '101220054'], ['Model', '—'], ['Serial number', '—'], ['Manufacturer', 'ACME'], ['Category', 'Pump'], ['Location', 'Bay']]) {
+    assert.ok(head.includes(`<dt>${label}</dt><dd>${shown}</dd>`), `header shows ${label}`);
+  }
+  assert.match(head, /Pump &lt;unsafe&gt;/);
+  assert.doesNotMatch(html, /<h2>Machine details<\/h2>/, 'machine details are printed once, in the header');
   assert.match(html, /<dt>Work started<\/dt><dd>2026-01-01 09:15/);
   assert.match(html, /<dt>Time open<\/dt><dd>2 days 10 hours<\/dd>/, 'report to closure');
   assert.match(html, /<td>Bolt<\/td><td>2<\/td><td>3.25<\/td><td>6.50<\/td>/, 'each stage part has its line cost');
