@@ -446,7 +446,12 @@ th.sorted .sort-btn { color: var(--ink); }
 
 #machine-history { width: min(820px, calc(100vw - 32px)); }
 
-.settings-button { white-space: nowrap; }
+/* The settings control is a bare cogwheel: no box, no fill, only a colour change on hover. */
+button.settings-button {
+  background: transparent; border: 0; padding: 2px 4px; color: var(--soft);
+  font-size: 24px; line-height: 1; border-radius: 6px;
+}
+button.settings-button:hover { color: var(--ink); }
 .settings-field { display: grid; gap: 6px; font-size: 13px; }
 .settings-admin { border-top: 1px solid var(--line, #ddd); margin-top: 16px; padding-top: 12px; display: grid; gap: 8px; }
 .settings-admin h4, .settings-admin p { margin: 0; }
