@@ -34,7 +34,6 @@ to add a field or a table yourself.
 | `app/README.md` | The guide for whoever runs or modifies it. Start here. |
 | `.planning/` | The project record: milestone specs, phase plans, verification and security reports |
 | `.planning/milestones/` | Shipped milestones, archived: requirements, roadmap, review findings, UAT evidence |
-| `LOCAL-AGENT-VERIFY-PROMPT.md` | A pending task: verify the data-persistence fix on the real Windows machine |
 | `LICENSE` | MIT |
 
 ## Tests

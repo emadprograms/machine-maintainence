@@ -139,7 +139,7 @@ Last activity: 2026-12-01 — sidebar toggle is a plain arrow beside the monogra
 
 | Item | Type | Where |
 |---|---|---|
-| The persistence fix (`261105-rst`) is proven on Linux only — 203 checks, 6 mutations | Pending | hand `LOCAL-AGENT-VERIFY-PROMPT.md` to an agent on the Windows machine |
+| The persistence fix (`261105-rst`) — verified on Windows 11 / Node 26.3 on 2026-12-01 by the smoke suite's kill -9 restart, session and lone-copy checks; the verify prompt was retired | Resolved | `scripts/smoke-test.js` |
 | | `node:sqlite` is experimental in Node 22 (worked on Node 26.3.0) | Risk | re-verify on Node upgrade |
 | Concurrent edits are last-write-wins | Limitation | documented in `app/README.md` |
 

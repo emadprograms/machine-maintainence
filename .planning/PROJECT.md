@@ -87,8 +87,9 @@ and verification are in `.planning/milestones/v4.0…v9.0-*.md`. `.planning/REQU
 - **Known technical debt:** concurrent edits are last-write-wins (single process, never
   tested with two browsers).
   `node:sqlite` is still experimental on Node 22, so every entry point passes
-  `--no-warnings=ExperimentalWarning`. The v2.1 persistence fix has never run on Windows;
-  the check for it is `LOCAL-AGENT-VERIFY-PROMPT.md`.
+  `--no-warnings=ExperimentalWarning`. The v2.1 persistence fix is verified on Windows 11
+  (Node 26.3, 2026-12-01): the smoke suite's `kill -9` restart, session survival and lone-copy
+  `maintain.db` checks pass there, and the owner's data has survived restarts since.
 - **Bugs found and fixed:** 11, logged in `.planning/STATE.md`. Three were only reachable
   through testing rather than reading — an unauthenticated-`GET` guard that never ran, the
   admin self-disable lockout, and a technician-readable staff list found by clicking through
