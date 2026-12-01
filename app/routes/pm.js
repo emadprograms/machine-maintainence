@@ -26,7 +26,13 @@ export default {
   // "Due soon": due within N days, or already overdue.
 
   'GET /api/pm/due': route(async (req, res) => {
-    const days = Number(req.query.days) || 7;
+    // No value means a week. 0 is a real answer — due today or overdue — and
+    // `Number(days) || 7` used to turn it into seven.
+    const raw = req.query.days;
+    const days = raw === undefined || raw === '' ? 7 : Number(raw);
+    if (!Number.isInteger(days) || days < 0 || days > 3650) {
+      return send(res, 400, { error: 'Days must be a whole number from 0 to 3650' });
+    }
     const inService = req.query.service === 'active' ? `AND ${IN_SERVICE_SQL}` : '';
     const today = todayInZone(timeZone());
     send(res, 200, all(`
@@ -42,6 +48,11 @@ export default {
     const interval = Number(b?.interval_days);
     if (!b?.equipment_id || !b?.task?.trim() || !(interval > 0)) {
       return send(res, 400, { error: 'Machine, task and a positive interval are required' });
+    }
+    // Whole days only: SQLite's date(x, '+0.5 days') stays on the same day, so a
+    // fractional interval never moved the due date and the task was due for ever.
+    if (!Number.isInteger(interval) || interval > 3650) {
+      return send(res, 400, { error: 'The interval must be a whole number of days, up to 3650' });
     }
     const due = b.next_due || get("SELECT date(?, '+' || ? || ' days') AS day", todayInZone(timeZone()), interval).day;
     const r = transaction(() => {

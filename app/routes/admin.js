@@ -4,6 +4,8 @@
 import { send, readBody, route, id } from '../http.js';
 import { all, get, run, backup, forgetFirstPassword } from '../db.js';
 import { hashPassword } from '../auth.js';
+import { revokeUser } from '../sessions.js';
+import { cookieToken } from '../who.js';
 
 export default {
   // ---- users (admin only). There is deliberately no public sign-up route.
@@ -49,8 +51,21 @@ export default {
     //     so compare with Number(...) rather than ===
     //   - clients send `false` for "disable", not `0`, so accept both
     const wantsDisable = b.active === 0 || b.active === false || b.active === '0';
-    if (Number(target.id) === Number(req.user.sub) && wantsDisable) {
+    const isSelf = Number(target.id) === Number(req.user.sub);
+    if (isSelf && wantsDisable) {
       return send(res, 400, { error: 'You cannot disable your own account' });
+    }
+    // One active administrator must always remain. Disabling another admin, or
+    // demoting any admin (yourself included), is refused when it would leave none:
+    // reset-password.js restores a password, not a role, so there is no way back.
+    const role = b.role === undefined ? target.role : (b.role === 'admin' ? 'admin' : 'tech');
+    const losesAdmin = target.role === 'admin' && target.active && (role !== 'admin' || wantsDisable);
+    if (losesAdmin) {
+      const others = get(`SELECT COUNT(*) AS n FROM users
+                          WHERE role = 'admin' AND active = 1 AND id != ?`, target.id).n;
+      if (!others) {
+        return send(res, 400, { error: 'This is the only active administrator. Make another account an administrator first.' });
+      }
     }
     if (b.password) {
       if (String(b.password).length < 8) {
@@ -58,14 +73,16 @@ export default {
       }
       run('UPDATE users SET password_hash = ? WHERE id = ?',
         hashPassword(b.password), target.id);
+      // A new password signs that person out everywhere else: whoever holds an old
+      // cookie (the reason passwords get reset) loses access now, not in 12 hours.
+      revokeUser(target.id, isSelf ? cookieToken(req) : null);
       // first-password.txt only ever holds admin@local's original password.
       // Once that password is replaced the note is stale, and leaving a working
       // password in a text file would be worse than the lockout it prevents.
       if (target.email === 'admin@local') forgetFirstPassword();
     }
-    // One spelling, as in POST: the app understands 'admin' and 'tech', and a
-    // row storing 'Administrator' would silently behave like a technician.
-    const role = b.role === undefined ? target.role : (b.role === 'admin' ? 'admin' : 'tech');
+    // `role` above uses one spelling, as in POST: the app understands 'admin' and
+    // 'tech', and a row storing 'Administrator' would silently behave like a technician.
     run('UPDATE users SET name = ?, role = ?, active = ? WHERE id = ?',
       b.name ?? target.name, role,
       b.active === undefined ? target.active : (b.active ? 1 : 0), target.id);

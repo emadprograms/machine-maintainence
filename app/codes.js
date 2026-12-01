@@ -19,6 +19,9 @@ export function nextWorkOrderCode(stamp) {
   // otherwise sort before it, which would hand out 10000 twice.
   const last = get(`SELECT code FROM work_orders WHERE code LIKE ?
                     ORDER BY LENGTH(code) DESC, code DESC LIMIT 1`, `WO-${year}-%`);
-  const sequence = last ? Number(String(last.code).slice(-4)) + 1 : 1;
+  // Everything after the last dash, not the last four characters: slice(-4) read
+  // WO-2026-10000 as 0000 and handed out WO-2026-0001 again, which the UNIQUE index
+  // then refused — every new work order failed for the rest of the year.
+  const sequence = last ? Number(String(last.code).split('-').pop()) + 1 : 1;
   return formatCode(year, sequence);
 }

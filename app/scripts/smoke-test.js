@@ -3712,6 +3712,9 @@ await late(`/api/equipment/${reportProbeMachine.id}`, { method: 'DELETE' });
 const reportsAttachmentsSuite = spawnSync(process.execPath, ['--no-warnings=ExperimentalWarning', join(root, 'scripts', 'reports-attachments-test.js')], { cwd: root, encoding: 'utf8' });
 ok('reports and spare-part attachments work end to end', reportsAttachmentsSuite.status === 0,
   (reportsAttachmentsSuite.stderr || reportsAttachmentsSuite.stdout).slice(0, 600));
+const reviewFixesSuite = spawnSync(process.execPath, ['--no-warnings=ExperimentalWarning', join(root, 'scripts', 'review-fixes-test.js')], { cwd: root, encoding: 'utf8' });
+ok('code-review fixes hold: no crash on bad addresses, a last admin, session revocation, upload cap and input rules', reviewFixesSuite.status === 0,
+  (reviewFixesSuite.stderr || reviewFixesSuite.stdout).slice(0, 600));
 
 // ---- no endpoint is unknown to the suite --------------------------------
 // A floor rather than a proof: every route in `routes/` must at least be *named*

@@ -79,6 +79,7 @@ Check with `node --version`.
 | `scripts/smoke-test.js` | Starts a throwaway server and checks hundreds of behaviours; also runs most of the UI tests below | 3,766 |
 | `scripts/audit-offline.js` | Proves nothing reaches the internet | 156 |
 | `scripts/media-test.js` · `reports-attachments-test.js` | Streamed media, reports and part attachments against a live server | 88 · 54 |
+| `scripts/review-fixes-test.js` | The 2026-12-01 code-review fixes against a live server: bad addresses, last admin, password resets, UTF-8 bodies, upload cap, part and maintenance input rules, numbering past 9999 | 177 |
 | `scripts/*-ui-test.js` | Screen behaviour with a DOM and API double: shell (sidebar), settings, navigation, work, print, history tabs, parts-only costs | 38–706 |
 | `scripts/*-migration-test.js` · `history-tables-test.js` · `timezone-cost-test.js` · `machine-cost-test.js` · `photo-cleanup-test.js` · `stage-gallery-test.js` | Upgrades, history queries, time zones and costs, cleanup | 30–167 |
 | `start.bat` / `backup.bat` | Windows launchers | — |
@@ -435,7 +436,8 @@ function, and `sites: loadSites` to the `loaders` object in `showPage`.
 * **Nothing is written when you only view pages.** Opening a list does not touch the disk.
 * **A photograph is a file, not a blob.** The row keeps a filename the server chose, the
   bytes live in `photos/`, and deleting the machine or replacing its picture deletes the
-  old file. Uploads stream to disk without a 2 MB limit; monitor available disk space.
+  old file. Uploads stream to disk, up to 1 GB per file (set
+  `MM_MAX_UPLOAD_MB` to change it); a larger file is refused with "That file is too large".
   Stage updates accept up to five photos/videos and one PDF, DOC or DOCX job report.
   Each spare-part catalog record supports up to 20 photos, videos or PDF/Word documents,
   including receipts. Open Edit part to add, view or remove them. Attachments are removed
@@ -581,6 +583,10 @@ native modules. You should see `OFFLINE-SAFE`.
 * The session lives in an **HttpOnly cookie**, so browser scripts cannot read it.
 * Signing out removes the session on the server; an old cookie will not work again.
 * There is **no public sign-up**. Accounts are created by an admin.
+* **One active administrator always remains.** Demoting or disabling the last one is
+  refused, and nobody can disable their own account.
+* **Changing a password signs that person out everywhere else** — whoever held an old
+  cookie loses access at once. Changing your own keeps the browser you did it from.
 * **Editing a machine is admin-only**: its record, its photograph, retiring it and deleting
   it. A technician can add a machine and report a job on it — that is how a fault gets
   written down — but the routes refuse a `PUT` from anyone else, so hiding the button is a

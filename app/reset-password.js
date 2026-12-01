@@ -15,9 +15,18 @@ import { revokeAll } from './sessions.js';
 
 const args = process.argv.slice(2);
 
+// A flag given with no value (`--password` last, or followed by another flag) is
+// refused. It used to read as `undefined`, which passed the length check as the
+// nine-letter word "undefined" — set silently, and never printed.
 function flag(name) {
   const i = args.indexOf(`--${name}`);
-  return i === -1 ? null : args[i + 1];
+  if (i === -1) return null;
+  const value = args[i + 1];
+  if (value === undefined || value.startsWith('--') || !value.trim()) {
+    console.error(`\n  --${name} needs a value, for example: --${name} ${name === 'email' ? 'sam@workshop' : 'Shop2026!'}\n`);
+    process.exit(1);
+  }
+  return value;
 }
 
 const email = String(flag('email') || 'admin@local').trim().toLowerCase();

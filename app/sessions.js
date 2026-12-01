@@ -40,6 +40,13 @@ export function revokeAll() {
   run('DELETE FROM sessions');
 }
 
+/** Sign one user out of every session, except `keepToken` (the browser making the
+ *  change, so changing your own password does not sign you out of the page you are on). */
+export function revokeUser(userId, keepToken = null) {
+  run('DELETE FROM sessions WHERE user_id = ? AND token_hash != ?',
+    Number(userId), keepToken ? hash(keepToken) : '');
+}
+
 /** Drop rows nobody can use any more, so the table cannot grow for ever. */
 export function purgeExpired(now = Date.now()) {
   run('DELETE FROM sessions WHERE expires_at <= ?', now);

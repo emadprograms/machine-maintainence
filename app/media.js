@@ -2,10 +2,32 @@
 // Files have server-generated names and stay beside the existing photo files.
 import { createWriteStream, createReadStream, openSync, readSync, closeSync, renameSync, statSync, rmSync } from 'node:fs';
 import { pipeline } from 'node:stream/promises';
+import { Transform } from 'node:stream';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { DATA_DIR } from './db.js';
 import { sniff } from './photos.js';
+import { TooLarge } from './http.js';
+
+// One upload may be at most this big. Without a cap any signed-in user — or a
+// stuck client — could stream until the drive holding the database was full,
+// and then every save in the workshop fails. 1 GB holds several minutes of phone
+// video; set MM_MAX_UPLOAD_MB to change it.
+export const MAX_UPLOAD_BYTES = (Number(process.env.MM_MAX_UPLOAD_MB) > 0 ? Number(process.env.MM_MAX_UPLOAD_MB) : 1024) * 1024 * 1024;
+
+/** Passes bytes through until `max`, then keeps reading and drops the rest, so the
+ *  413 can still be delivered (cutting the socket shows a network error instead). */
+function capped(max) {
+  let size = 0;
+  const stream = new Transform({
+    transform(chunk, _enc, done) {
+      size += chunk.length;
+      if (size > max) { stream.tooLarge = true; return done(); }
+      done(null, chunk);
+    },
+  });
+  return stream;
+}
 
 const dir = join(DATA_DIR, 'photos');
 const TYPES = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', mp4: 'video/mp4',
@@ -35,10 +57,12 @@ export function safeOriginalName(value, fallback) {
   name = name.replace(/[\\/]/g, '_').replace(/[\x00-\x1f\x7f]/g, '').trim().slice(0, 180);
   return name || fallback;
 }
-export async function saveStream(req, kind = 'media') {
+export async function saveStream(req, kind = 'media', max = MAX_UPLOAD_BYTES) {
   const temp = join(dir, `.upload-${randomUUID()}`); let final;
   try {
-    await pipeline(req, createWriteStream(temp, { flags: 'wx', mode: 0o600 }));
+    const limit = capped(max);
+    await pipeline(req, limit, createWriteStream(temp, { flags: 'wx', mode: 0o600 }));
+    if (limit.tooLarge) throw new TooLarge(`larger than ${Math.round(max / 1048576)} MB`);
     const fd = openSync(temp, 'r'), header = Buffer.alloc(32); let n;
     try { n = readSync(fd, header, 0, header.length, 0); } finally { closeSync(fd); }
     const type = kindOf(header.subarray(0, n), kind);

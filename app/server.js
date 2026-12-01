@@ -85,15 +85,29 @@ const routes = Object.entries(api).map(([key, handler]) => {
   return { method, regex, keys, handler };
 });
 
-const server = createServer(async (req, res) => {
-  const url = new URL(req.url, `http://${req.headers.host}`);
+/** A malformed request is the client's mistake: answer 400, never let it reach Node's
+ *  unhandled-rejection path, which exits the process and takes the workshop down. */
+function answer(res, status, error) {
+  if (res.headersSent) { res.destroy(); return; }
+  res.writeHead(status, { 'content-type': 'application/json; charset=utf-8' });
+  res.end(JSON.stringify({ error }));
+}
+const badRequest = (res) => answer(res, 400, 'That address is not valid');
+
+async function handle(req, res) {
+  let url;
+  // An unparseable Host header or path makes URL() throw; so does a bad
+  // percent-escape such as /api/uploads/%ZZ in decodeURIComponent below.
+  try { url = new URL(req.url, 'http://localhost'); } catch { return badRequest(res); }
   req.query = Object.fromEntries(url.searchParams);
 
   for (const r of routes) {
     if (r.method !== req.method) continue;
     const m = url.pathname.match(r.regex);
     if (!m) continue;
-    req.params = Object.fromEntries(r.keys.map((k, i) => [k, decodeURIComponent(m[i + 1])]));
+    try {
+      req.params = Object.fromEntries(r.keys.map((k, i) => [k, decodeURIComponent(m[i + 1])]));
+    } catch { return badRequest(res); }
     return r.handler(req, res);
   }
 
@@ -107,6 +121,12 @@ const server = createServer(async (req, res) => {
   }
   res.writeHead(404, { 'content-type': 'text/plain' });
   res.end('Not found');
+}
+
+// The last line of defence: whatever slips past route()'s own try/catch is
+// logged and answered, rather than becoming an unhandled rejection.
+const server = createServer((req, res) => {
+  handle(req, res).catch((error) => { console.error(error); answer(res, 500, 'Something went wrong; please try again'); });
 });
 
 // Sessions left over from before a restart are still valid; expired ones are

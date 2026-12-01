@@ -24,12 +24,18 @@ export class TooLarge extends Error {}
 export const readBody = (req) => {
   if (req._body) return req._body;
   req._body = new Promise((resolve, reject) => {
-    let data = '';
+    // Bytes are collected and decoded once at the end. Decoding chunk by chunk
+    // (`data += chunk`) turned a UTF-8 character split across two network reads
+    // into two U+FFFD marks — Arabic or Urdu text, an em dash — stored for good.
+    const chunks = [];
+    let size = 0;
     req.on('data', (c) => {
-      data += c;
-      if (data.length > 1_000_000) req.destroy();   // 1 MB cap: no giant photo payloads
+      size += c.length;
+      chunks.push(c);
+      if (size > 1_000_000) req.destroy();   // 1 MB cap: no giant photo payloads
     });
     req.on('end', () => {
+      const data = Buffer.concat(chunks).toString('utf8');
       if (!data) return resolve({});
       try { resolve(JSON.parse(data)); } catch { reject(new BadBody('invalid JSON')); }
     });

@@ -118,14 +118,20 @@ export default {
   // all inside one transaction, so a failure leaves nothing half-written.
   'POST /api/work-orders/:id/parts': route(async (req, res) => {
     const b = await readBody(req);
-    const qty = Number(b?.qty) || 1;
-    if (!(qty > 0)) return send(res, 400, { error: 'Quantity must be more than zero' });
+    // Only a missing quantity means one. `Number(qty) || 1` also turned 0 into 1,
+    // so asking to use nothing took a part out of stock.
+    const qty = b?.qty === undefined || b?.qty === null || b?.qty === '' ? 1 : Number(b.qty);
+    if (!Number.isInteger(qty) || qty <= 0) {
+      return send(res, 400, { error: 'Quantity must be a whole number more than zero' });
+    }
 
     const part = get('SELECT * FROM parts WHERE id = ?', id(b.part_id));
     if (!part) return send(res, 404, { error: 'Part not found' });
     if (part.qty < qty) {
       return send(res, 400, { error: `Only ${part.qty} in stock, cannot use ${qty}` });
     }
+    // A closed job may still take parts: like the admin's latest-stage correction,
+    // this records what was really used, which is sometimes known only afterwards.
     if (!get('SELECT id FROM work_orders WHERE id = ?', id(req.params.id))) {
       return send(res, 404, { error: 'Work order not found' });
     }
