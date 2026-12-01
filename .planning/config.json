@@ -19,14 +19,37 @@
     "cross_ai_execution": false,
     "cross_ai_command": "",
     "cross_ai_timeout": 300,
-    "test_gate_timeout": 600
+    "test_gate_timeout": 600,
+    "ai_integration_phase": true
   },
-  "ship": { "pr_body_sections": [] },
-  "planning": { "commit_docs": true, "search_gitignored": false, "sub_repos": [] },
-  "git": { "create_tag": false, "repo_tagging": "single" },
-  "parallelization": { "enabled": false, "plan_level": false, "task_level": false, "skip_checkpoints": true, "max_concurrent_agents": 1, "min_plans_for_parallel": 2 },
-  "gates": { "execute_next_plan": true, "confirm_transition": true, "confirm_milestone_scope": true },
-  "hooks": { "context_warnings": true },
+  "ship": {
+    "pr_body_sections": []
+  },
+  "planning": {
+    "commit_docs": true,
+    "search_gitignored": false,
+    "sub_repos": []
+  },
+  "git": {
+    "create_tag": false,
+    "repo_tagging": "single"
+  },
+  "parallelization": {
+    "enabled": false,
+    "plan_level": false,
+    "task_level": false,
+    "skip_checkpoints": true,
+    "max_concurrent_agents": 1,
+    "min_plans_for_parallel": 2
+  },
+  "gates": {
+    "execute_next_plan": true,
+    "confirm_transition": true,
+    "confirm_milestone_scope": true
+  },
+  "hooks": {
+    "context_warnings": true
+  },
   "project_code": "MM",
   "agent_skills": {},
   "claude_md_path": "./.claude/CLAUDE.md"

@@ -8,6 +8,11 @@
 - ✅ **v3.0 The record** — Phases 14–16 (shipped 2026-11-06)
 - ✅ **v4.0 Stage correction and machine state** — autonomous milestone (shipped 2026-11-05)
 - ✅ **v5.0 Work-order experience and print** — autonomous milestone (shipped 2026-11-05)
+- ✅ **v6.0 Work-order timeline and close experience** — autonomous milestone (shipped 2026-11-08)
+- ✅ **v7.0 Central reports and spare-part attachments** — autonomous milestone (shipped 2026-11-09)
+- ✅ **v8.0 Combined navigation** — autonomous milestone (shipped 2026-11-10)
+- ✅ **v9.0 Machine and work-order history** — autonomous milestone (shipped 2026-11-10)
+- ⬜ **Next milestone** — not yet chosen; strongest candidate is an audit trail (who changed what)
 
 ## Phases
 
@@ -162,10 +167,16 @@ already and can only say what needs attention now.
 </details>
 
 
-## v7.0 Central reports and spare-part attachments — IMPLEMENTED (PR open)
+## v6.0–v9.0 — SHIPPED 2026-11-08 … 2026-11-10 (on `main` since 2026-12-01)
 
-- [x] Reports hub with work-order, monthly, machine service and inventory reports.
-- [x] Spare-part photo/video and receipt attachments; expandable stage job reports.
-- [x] Integration, regression, migration, offline and desktop/mobile verification.
+Autonomous milestones without numbered phases; each has one record in `.planning/milestones/`.
 
-Details: `.planning/milestones/v7.0-REPORTS-AND-PART-ATTACHMENTS.md`.
+- [x] **v6.0 Work-order timeline and close experience** — chronological job timeline, running-only closure (`v6.0-WORK-ORDER-TIMELINE.md`)
+- [x] **v7.0 Central reports and spare-part attachments** — reports hub, part photos/videos/receipts (`v7.0-REPORTS-AND-PART-ATTACHMENTS.md`)
+- [x] **v8.0 Combined navigation** — one Maintenance list with due filters, History inside Machines, admin pages in Settings (`v8.0-COMBINED-NAVIGATION.md`)
+- [x] **v9.0 Machine and work-order history** — history tabs with filters, print and CSV; Reports folded into them (`v9.0-MACHINE-WORK-HISTORY.md`)
+
+## Next
+
+Not yet chosen. Run `/gsd-new-milestone`. Strongest candidate: an audit trail (who changed
+what), out of scope since v1.0 — see `PROJECT.md`.

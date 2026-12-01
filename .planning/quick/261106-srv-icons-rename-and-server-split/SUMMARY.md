@@ -34,7 +34,7 @@ into `report.js` by the section split. New assertions: no application file over 
 no route file over 200.
 
 ## Review
-See `.planning/CODE-REVIEW-2026-11-06.md`. One high finding: disabling a user did not end
+See `.planning/milestones/CODE-REVIEW-2026-11-06.md`. One high finding: disabling a user did not end
 their open session, and a role came from the token rather than the row. Fixed, with two
 assertions and two mutations. Also: backup filenames collided within a second, and a role
 had two spellings.

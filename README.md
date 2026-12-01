@@ -58,8 +58,10 @@ This repository began as a hackathon project: a React/TypeScript frontend, an Ex
 backend writing its whole database to disk on every request, a Netlify function, and
 some 55 MB of stock photographs in three copies. It was reviewed
 (`.planning/milestones/v1.0-CODE-REVIEW.md`), and replaced by the small application in
-`app/` across five milestones — v1.0 the core, v1.1 operable, v2.0 presentable,
-v3.0 the record and v4.0 stage correction.
+`app/` across ten milestones — v1.0 the core, v1.1 operable, v2.0 presentable,
+v3.0 the record, v4.0 stage correction, v5.0 work-order print, v6.0 the job timeline,
+v7.0 reports and part attachments, v8.0 combined navigation and v9.0 history tabs.
+`.planning/MILESTONES.md` summarises each one.
 
 The old application was removed from the working tree in November 2026. It survives in
 git history up to commit `4971ea3`, and upstream at

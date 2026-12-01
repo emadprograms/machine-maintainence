@@ -43,48 +43,44 @@ Check with `node --version`.
 
 | File | What it does | Lines |
 |---|---|---|
-| `server.js` | Starts up, decides which route a request is, serves the UI pages | 122 |
-| `routes/` | **One file per screen group** — see below | 30–199 each |
-| `http.js` | `send`, `readBody`, `route()` — how a request becomes an answer | 135 |
+| `server.js` | Starts up, joins the route files, serves the UI pages | 132 |
+| `routes/` | **One file per screen group** — see below | 12–187 each |
+| `http.js` | `send`, `readBody`, `route()` — how a request becomes an answer | 137 |
 | `values.js` | Turns what a browser sends into what the database may store | 85 |
 | `who.js` | Who is asking: the session cookie, the user behind it | 35 |
-| `db.js` | Database connection, tables, migrations, checkpointing, backup | 453 |
-| `filters.js` | Every WHERE clause: search and filters, shared with the exports | 148 |
-| `hours.js` / `part-usage.js` | Shared live-hour calculation and atomic part consumption | 8 / 45 |
-| `report.js` / `report-types.js` | Monthly completed work, machine service and spare-parts reports | — |
-| `trend.js` | The last six months, for the dashboard charts | 47 |
+| `db.js` | Database connection, tables, migrations, checkpointing, backup | 496 |
+| `filters.js` | Every WHERE clause: search and filters, shared with the exports | 149 |
+| `history-tables.js` / `parts-history.js` | The filtered rows behind the four history tabs, their CSV and their print view | 64 / 55 |
+| `hours.js` / `costs.js` / `part-usage.js` | Live service hours, parts-only job cost, and atomic part consumption | 8 / 5 / 45 |
+| `report.js` / `report-types.js` | Monthly completed work, machine service and spare-parts reports | 77 / 33 |
+| `trend.js` | The last six months, for the dashboard charts | 50 |
 | `auth.js` | Password hashing, login tokens, password generation | 56 |
 | `status.js` | Latest explicit machine-state report and the separate retirement rule | 85 |
 | `codes.js` | Work order numbers: one series per year, `WO-2026-0001` | 24 |
-| `photos.js` / `media.js` | Legacy photo support and streamed media/report storage, validation and downloads | — |
+| `photos.js` / `media.js` / `uploads.js` | Legacy photos; streamed media and document storage, validation and downloads; temporary per-user uploads | 72 / 73 / 33 |
+| `stage-photos.js` / `work-lock.js` | Stage photo validation; locking the original report once a stage exists | 18 / 7 |
 | `reset-password.js` | The way back in when a password is forgotten | 58 |
 | `sessions.js` | Sign-ins as rows, so a restart keeps you signed in | 46 |
 | `login-log.js` | Records failed sign-ins without blocking anyone | 51 |
-| `settings.js` / `dates.js` / `public/time-zone.js` | Workshop time zone; date parsing and DST-aware display | — |
-| `public/index.html` | The whole UI shell: every screen and form | 594 |
-| `public/app.css` | The main stylesheet — was a `<style>` block until the page reached 600 lines | 406 |
-| `public/app.js` | Fetches data and draws the screens that are small enough to keep here | 482 |
-| `public/shell.js` · `dashboard.js` · `history.js` · `report.js` · `charts.js` · `machines.js` · `work.js` | One module per screen group; `charts.js` draws the bars, `work.js` holds the fault list and work-order dialogs | 126 · 136 · 188 · 103 · 101 · 304 · 357 |
+| `settings.js` / `dates.js` / `time-export.js` / `public/time-zone.js` | Workshop time zone; date parsing, DST-aware display and time-zone-labelled exports | 21 / 24 / 13 / 40 |
+| `public/index.html` | The whole UI shell: every screen and form | 598 |
+| `public/app.css` · `stage-experience.css` | The stylesheets — the main one was a `<style>` block until the page reached 600 lines | 474 · 76 |
+| `public/app.js` | Fetches data and draws the screens that are small enough to keep here | 599 |
+| `public/shell.js` | The sidebar: brand, arrow toggle (Ctrl+B), navigation | 126 |
+| `public/dashboard.js` · `charts.js` | The landing screen and its hand-drawn SVG bars | 135 · 100 |
+| `public/machines.js` · `machine-cost.js` | Machines screen and dialogs; trusting only parts-only service costs | 333 · 26 |
+| `public/work.js` · `work-updates.js` · `stage-parts.js` · `stage-gallery.js` | Work-order list and dialogs; stage timeline and latest-stage editor; staged parts; photo previews | 358 · 268 · 136 · 50 |
+| `public/parts.js` · `part-attachments.js` | The spare parts screen, its dialog and CSV; part photos, videos and receipts | 172 · 57 |
+| `public/history.js` · `history-tables-ui.js` · `extra-history-ui.js` | One job's timeline dialog; the Machine/Work order history tabs; the Maintenance/Spare parts history tabs | 115 · 122 · 114 |
+| `public/report.js` · `report-hub.js` | Work order history → Additional reports | 94 · 103 |
+| `public/print-job.*` / `print-report.*` | Standalone, print-ready local work-order and report pages | — |
 | `public/sort.js` | The ordering rule for a table — numbers written as text, blanks last, ties kept — kept apart so the suite can run it on rows instead of reading it | 50 |
-| `public/tables.js` | Everything every table does the same way: the heading click, the arrow and `aria-sort`, and the three-dot row menu | 121 |
-| `public/parts.js` | The spare parts screen: its filter, its table, its editing dialog and its CSV | 155 |
-| `public/stage-parts.js` | Optional staged part picker and draft consumption | 136 |
-| `public/work-updates.js` | Responsive stage timeline, state switch and latest-stage editor | 226 |
-| `public/stage-gallery.js` / `stage-experience.css` | Stage timeline, responsive editor styling and in-app photo previews | — |
-| `public/print-job.*` / `print-report.*` | Standalone, print-ready local work-order and reports pages | — |
-| `public/report-hub.js` / `public/part-attachments.js` | Report selection and streamed spare-part attachment controls | — |
-| `work-lock.js` | Locks the original report when stages exist | — |
-| `stage-photos.js` | Stage photo validation and storage | 20 |
-| `scripts/smoke-test.js` | Starts a throwaway server and checks hundreds of behaviours | 3,645 |
-| `scripts/settings-ui-test.js` | Checks settings navigation, role restrictions and delayed settings loads | — |
-| `scripts/navigation-ui-test.js` | Exercises merged navigation, maintenance filters, picker retry and race handling | — |
-| `scripts/work-ui-test.js` | Exercises work-order UI interactions with a DOM and API double, invoked by the smoke suite | 611 |
-| `scripts/shell-ui-test.js` | Checks sidebar controls, keyboard, preference and failure handling | 45 |
-| `scripts/print-ui-test.js` / `stage-gallery-test.js` | Test print rendering, errors, previews and cleanup | — |
-| `scripts/stage-migration-test.js` | Tests upgrading existing stage hours and part costs | 51 |
-| `scripts/machine-state-migration-test.js` | Tests the state-event migration and idempotence | 62 |
-| `scripts/photo-cleanup-test.js` | Tests failed writes and photo-cleanup errors | 40 |
+| `public/tables.js` | Everything every table does the same way: the heading click, the arrow and `aria-sort`, and the three-dot row menu | 134 |
+| `scripts/smoke-test.js` | Starts a throwaway server and checks hundreds of behaviours; also runs most of the UI tests below | 3,766 |
 | `scripts/audit-offline.js` | Proves nothing reaches the internet | 156 |
+| `scripts/media-test.js` · `reports-attachments-test.js` | Streamed media, reports and part attachments against a live server | 88 · 54 |
+| `scripts/*-ui-test.js` | Screen behaviour with a DOM and API double: shell (sidebar), settings, navigation, work, print, history tabs, parts-only costs | 38–706 |
+| `scripts/*-migration-test.js` · `history-tables-test.js` · `timezone-cost-test.js` · `machine-cost-test.js` · `photo-cleanup-test.js` · `stage-gallery-test.js` | Upgrades, history queries, time zones and costs, cleanup | 30–167 |
 | `start.bat` / `backup.bat` | Windows launchers | — |
 
 The route files, one per screen group:
@@ -92,21 +88,26 @@ The route files, one per screen group:
 | File | Routes | Lines |
 |---|---|---|
 | `routes/auth.js` | login, logout, me | 50 |
-| `routes/record.js` | history, history.csv | 45 |
-| `routes/equipment.js` | machines: list, create, edit, retire, delete, photograph | 130 |
-| `routes/work-orders.js` | work orders, numbers, the photo of the fault, start and close rules, work-orders.csv | 198 |
-| `routes/job-print.js` | authenticated, complete one-job print snapshot | 33 |
-| `routes/work-updates.js` | stage timeline, time, parts, machine state and photos | 73 |
-| `routes/stage-admin.js` | admin-only latest-stage edit/delete and reconciliation | 114 |
-| `routes/parts.js` | spare parts, stock on a job, parts.csv | 132 |
-| `routes/pm.js` | recurring maintenance | 77 |
-| `routes/dashboard.js` | the landing screen's four answers and its six-month trend | 76 |
+| `routes/record.js` | history, history.csv | 47 |
+| `routes/history-tables.js` | the four history tabs, their CSV and print snapshots | 38 |
+| `routes/equipment.js` | machines: list, create, edit, retire, delete, photograph | 131 |
+| `routes/work-orders.js` | work orders, numbers, the photo of the fault, start and close rules, work-orders.csv | 187 |
+| `routes/job-print.js` | authenticated, complete one-job print snapshot | 38 |
+| `routes/work-updates.js` | stage timeline, time, parts, machine state and photos | 86 |
+| `routes/stage-admin.js` | admin-only latest-stage edit/delete and reconciliation | 124 |
+| `routes/uploads.js` | temporary per-user uploads before a stage is saved | 12 |
+| `routes/parts.js` | spare parts, stock on a job, parts.csv | 156 |
+| `routes/part-attachments.js` | part photos, videos and documents | 17 |
+| `routes/pm.js` | recurring maintenance | 89 |
+| `routes/dashboard.js` | the landing screen's four answers and its six-month trend | 79 |
 | `routes/admin.js` | users, assignable people, backup | 84 |
-| `routes/report.js` | workshop time zone, the month, report.csv | — |
+| `routes/report.js` / `report-types.js` | workshop time zone, the month, report.csv; machine and inventory reports | 53 / 27 |
 
-Total application code: **about 6,364 lines**, and about 4,702 of tests. No application file is past the
-~600-line mark this project uses as a signal to split, and the test suite now checks that
-rather than trusting anyone to remember it.
+Total application code: **about 7,600 lines** (server, routes and `public/`), and about 5,700 of
+tests (2026-12-01). No application file is past the ~600-line mark this project uses as a
+signal to split — `public/app.js` (599) and `public/index.html` (598) are at it, so the next
+screen code belongs in its own module — and the test suite checks that rather than trusting
+anyone to remember it.
 
 ---
 
@@ -149,6 +150,8 @@ photograph pushed that page past 600 lines.
 `Machines` · `Work orders` · `Maintenance` · `Spare parts`
 
 Select the **Machine Maintenance** brand and logo at the top of the sidebar to open the dashboard, including when the sidebar is collapsed.
+The arrow beside the logo (or **Ctrl+B**) collapses the sidebar to icons and back. The sidebar
+always opens expanded; collapsing lasts until the page is reloaded and is never saved.
 
 The top-bar **Settings** button provides the workshop time zone and, for administrators,
 **Admins & Technicians** and **Backup**.
@@ -347,51 +350,39 @@ stored `role` values keep the word *user*, because everything else already speak
   recorded parts only — for the last six months. They are drawn as SVG in the page: no
   charting library, no request to anything outside the machine.
 
-### Worked example: add a "Serial number" field to machines
+### Worked example: add a "Purchase date" field to machines
+
+Machines' *Serial number* was added exactly this way — search for `serial_number` to see
+every place it touches. A new field follows the same four steps.
 
 **1. `db.js` — add the column.**
-Find the `equipment` table and add one line:
-
-```sql
-  created_at TEXT NOT NULL DEFAULT (datetime('now')),
-  serial_number TEXT                      -- ← add this line
-```
-
-Existing databases won't get a new column from `CREATE TABLE IF NOT EXISTS`, so also add
-one line below, next to the other `ensureColumn(...)` calls:
+Existing databases won't get a new column from `CREATE TABLE IF NOT EXISTS`, so add one line
+next to the other `ensureColumn(...)` calls (beside `ensureColumn('equipment', 'serial_number', 'TEXT')`):
 
 ```js
-ensureColumn('equipment', 'serial_number', 'TEXT');
+ensureColumn('equipment', 'purchase_date', 'TEXT');
 ```
 
-**2. `server.js` — save and return it.**
-In `'POST /api/equipment'`, add `serial_number` to the column list and one `?`:
+**2. `routes/equipment.js` — save and return it.**
+In `'POST /api/equipment'`, add `purchase_date` to the column list, one more `?`, and the
+value; do the same in `'PUT /api/equipment/:id'` so Edit can change it:
 
 ```js
-const r = run(`INSERT INTO equipment (name, asset_tag, category, location, status, notes, serial_number)
-               VALUES (?,?,?,?,?,?,?)`,
-  b.name.trim(), b.asset_tag || null, b.category || null, b.location || null,
-  b.status || 'active', b.notes || null, b.serial_number || null);   // ← added
+const r = run(`INSERT INTO equipment (name, asset_tag, ..., serial_number, purchase_date)
+               VALUES (?,?,?,?,?,?,?,?,?,?)`,
+  ..., b.serial_number || null, b.purchase_date || null);   // ← added
 ```
 
-**3. `public/index.html` — add an input.**
-In the "Add a machine" card, add one field:
+**3. `public/index.html` — add an input** to the New machine dialog (next to `#e-serial`) and
+the edit dialog (next to `#ee-serial`):
 
 ```html
-<input id="e-serial" placeholder="Serial number" />
+<label class="field"><span>Purchase date</span><input id="e-purchased" type="date" /></label>
 ```
 
-**4. `public/app.js` — send it and show it.**
-
-```js
-// in addEquipment(), inside the body:
-serial_number: $('#e-serial').value,
-
-// in loadEquipment(), inside the row:
-<td>${esc(e.serial_number || '—')}</td>
-```
-
-Also add a `<th>Serial</th>` to that table's header in `index.html` so the columns line up.
+**4. `public/machines.js` — send it and show it.** In the create and edit bodies (beside
+`serial_number: $('#e-serial')...`), add `purchase_date: $('#e-purchased').value || null`, fill
+`#ee-purchased` where the edit dialog is filled, and add it to the row where `Serial:` is shown.
 
 Restart the server. Done — four small edits, all in plain JavaScript.
 
@@ -409,17 +400,25 @@ CREATE TABLE IF NOT EXISTS sites (
 );
 ```
 
-**2. `server.js`** — two entries in `api`:
+**2. `routes/sites.js`** — a new route file, then `import siteRoutes from './routes/sites.js'`
+and `...siteRoutes` in `server.js` beside the others:
 
 ```js
-'GET /api/sites':  route(async (_req, res) => send(res, 200, all('SELECT * FROM sites ORDER BY name'))),
-'POST /api/sites': route(async (req, res) => {
-  const b = await readBody(req);
-  if (!b?.name?.trim()) return send(res, 400, { error: 'Name is required' });
-  const r = run('INSERT INTO sites (name, address) VALUES (?,?)', b.name.trim(), b.address || null);
-  send(res, 201, get('SELECT * FROM sites WHERE id = ?', r.lastInsertRowid));
-}),
+import { route, send, readBody } from '../http.js';
+import { all, get, run } from '../db.js';
+export default {
+  'GET /api/sites':  route(async (_req, res) => send(res, 200, all('SELECT * FROM sites ORDER BY name'))),
+  'POST /api/sites': route(async (req, res) => {
+    const b = await readBody(req);
+    if (!b?.name?.trim()) return send(res, 400, { error: 'Name is required' });
+    const r = run('INSERT INTO sites (name, address) VALUES (?,?)', b.name.trim(), b.address || null);
+    send(res, 201, get('SELECT * FROM sites WHERE id = ?', r.lastInsertRowid));
+  }),
+};
 ```
+
+The smoke suite fails until the new endpoints are exercised somewhere in it — that is
+deliberate (see **Run the tests**).
 
 **3. `public/index.html`** — copy any `<section data-page="...">` block and change its ids.
 
@@ -473,14 +472,16 @@ Upgrading from v2.0 needs nothing: on first start the app finds `data/maintain.d
 it (with `-wal`, `-shm` and `secret.txt`) to the new location, and says so. The old folder
 is left untouched.
 
-The folder holds four things:
+The folder holds:
 
 | | |
 |---|---|
-| `maintain.db` | every record |
+| `maintain.db` | every record (plus `maintain.db-wal` / `-shm` while the app runs) |
 | `secret.txt` | the signing key: keep it, or everyone is signed out |
 | `backup-*.db` | snapshots taken by the Backup button |
 | `photos/` | machine, fault, stage and spare-part media and documents, one file each |
+| `first-password.txt` | the first admin password, until it is changed (see below) |
+| `login-failures.log` | failed sign-ins: time, source address, the address tried and why |
 
 That last one is why "copy the folder" is the instruction rather than "copy the database":
 the Backup button snapshots `maintain.db`, and a photograph is a file beside it. Restoring
@@ -525,8 +526,11 @@ You cannot be locked out any more. Two ways back in, both run with the app stopp
 ## Copy it to another machine
 
 1. Install Node.js 22+ once (from a USB stick on an offline machine).
-2. Copy the whole folder, including `data/`.
-3. Double-click `start.bat`.
+2. Copy the `app` folder.
+3. To bring the records too, stop the app and copy the data folder (on Windows
+   `%LOCALAPPDATA%\MachineMaintenance`, including `photos/`) to the same place on the new
+   machine. Without it, the new machine starts empty with a new admin password.
+4. Double-click `start.bat`.
 
 There is nothing to compile and no `node_modules`. The only binary in the folder is
 Node itself, which is installed on the machine, not in the repository.
@@ -571,7 +575,8 @@ native modules. You should see `OFFLINE-SAFE`.
 ## Security notes (read once)
 
 * Passwords are hashed with **scrypt** and a random salt — never stored in plain text.
-* The signing key is generated on first run and stored in `data/secret.txt`. There is no
+* The signing key is generated on first run and stored in `secret.txt` in the data folder
+  (see **Where your data lives**). There is no
   secret in the source code, so a copy of this repository cannot be used to forge a login.
 * The session lives in an **HttpOnly cookie**, so browser scripts cannot read it.
 * Signing out removes the session on the server; an old cookie will not work again.
@@ -583,8 +588,8 @@ native modules. You should see `OFFLINE-SAFE`.
 * **Stage correction is admin-only and latest-only**, enforced by the server as well as the UI.
 * **A machine's state is not typeable.** `PUT /api/equipment/:id` accepts `active` or
   `retired` and answers 400 to `down`, pointing at the work order instead.
-* **An uploaded photograph is checked by its bytes.** JPEG/PNG/WebP is decided from the
-  file's first bytes, not from its name or the `Content-Type` header, and the stored name is
+* **An uploaded file is checked by its bytes.** Images (JPEG/PNG/WebP), videos
+  (MP4/MOV/WebM) and documents (PDF/Word) are recognised from the file's first bytes, not from its name or the `Content-Type` header, and the stored name is
   generated by the server.
 * The server listens on `0.0.0.0:3000`, which means other PCs on the workshop network can
   reach it. If you only want this PC, change `HOST` to `'127.0.0.1'` in `server.js`.

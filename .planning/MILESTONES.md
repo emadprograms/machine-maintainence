@@ -1,12 +1,40 @@
-## v7.0 Central reports and spare-part attachments (Implemented; PR open)
-
-- One Reports hub for work-order print/PDF, monthly completed work, machine service and spare-parts inventory; parts-only costs, status counts, and matching filter/print/CSV behavior.
-- Streamed, authenticated part photos/videos and receipt documents with transactional association and cleanup; expandable stage job-report section.
-- 696 smoke checks, offline audit, dedicated integration and desktop/mobile browser verification passed. Details: `.planning/milestones/v7.0-REPORTS-AND-PART-ATTACHMENTS.md`.
-
----
-
 # Project Milestones: Machine Maintenance (Lean Rebuild)
+
+v6.0–v9.0 were developed on the `arena/4c71aee4-machine-maintainence` branch and reached
+`main` together on 2026-12-01 (fast-forward).
+
+## v9.0 Machine and work-order history (Shipped: 2026-11-10)
+
+- Machines has Machines / Machine history tabs; Work orders has Open work orders / Work order
+  history tabs. Machine history combines work orders and completed scheduled maintenance.
+- Inclusive date-overlap filtering plus category, multi-machine, status and search filters;
+  every view prints the exact sorted, filtered table and offers CSV.
+- The standalone Reports section was removed: its monthly, machine, job and inventory reports
+  live under Additional reports in Work order history. Follow-up (same day): Spare parts and
+  Maintenance gained history tabs too.
+- Details: `milestones/v9.0-MACHINE-WORK-HISTORY.md`.
+
+## v8.0 Combined navigation (Shipped: 2026-11-10)
+
+- One Maintenance list filtered by All schedules / Due soon / Overdue replaces the separate
+  Due soon screen; History moved into Machines as a tab.
+- Quick changes alongside it: Admins & Technicians and Backup moved into the top-bar Settings
+  dialog; the sidebar brand opens the dashboard (`quick/sidebar-*.md`).
+- Details: `milestones/v8.0-COMBINED-NAVIGATION.md`.
+
+## v7.0 Central reports and spare-part attachments (Shipped: 2026-11-09)
+
+- One Reports hub for work-order print/PDF, monthly completed work, machine service and spare-parts inventory; parts-only costs, status counts, and matching filter/print/CSV behavior. (The hub itself was folded into history tabs in v9.0.)
+- Streamed, authenticated part photos/videos and receipt documents with transactional association and cleanup; expandable stage job-report section.
+- 696 smoke checks, offline audit, dedicated integration and desktop/mobile browser verification passed. Details: `milestones/v7.0-REPORTS-AND-PART-ATTACHMENTS.md`.
+
+## v6.0 Work-order timeline and close experience (Shipped: 2026-11-08)
+
+- A real chronological timeline per job (fault report, stages, closure); closing requires
+  confirming the machine is running, with an optional note.
+- Calmer new-work-order form; removable machine photo preview with undo.
+- 674 smoke checks and desktop/mobile Chromium flows passed. Details:
+  `milestones/v6.0-WORK-ORDER-TIMELINE.md`.
 
 ## v5.0 Work-order experience and print (Shipped: 2026-11-05)
 

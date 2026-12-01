@@ -1,11 +1,11 @@
 ---
 gsd_state_version: "1.0"
-milestone: v7.0
-milestone_name: Central reports and spare-part attachments
-status: Implemented, PR open
-last_updated: "2026-11-05T15:16:52.889Z"
-last_activity: 2026-11-05
-last_activity_desc: Milestone v7.0 implemented and verified
+milestone: v9.0
+milestone_name: Machine and work-order history
+status: Shipped
+last_updated: "2026-12-01T00:00:00.000Z"
+last_activity: 2026-12-01
+last_activity_desc: v6.0–v9.0 merged to main; sidebar toggle simplified; planning docs brought up to date
 progress:
   total_phases: 1
   completed_phases: 1
@@ -22,19 +22,28 @@ current_phase: null
 See: `.planning/PROJECT.md` (updated 2026-11-05)
 
 **Core value:** A beginner can read the entire codebase in one sitting and add a field, a page or a maintenance schedule in minutes — while the database survives crashes, reboots and power cuts intact.
-**Current focus:** v7.0 central reports and spare-part attachments implemented and verified; PR remains open.
+**Current focus:** v9.0 shipped and on `main`. Next milestone not yet chosen (candidate: audit trail).
 
 ## Current Position
 
-Phase: Milestone v7.0 implemented
-Plan: `.planning/milestones/v7.0-REPORTS-AND-PART-ATTACHMENTS.md`
-Status: Verified; PR open
-Last activity: 2026-11-05 — centralized reports and added spare-part attachments
+Phase: none — between milestones
+Last milestone: v9.0 Machine and work-order history (`.planning/milestones/v9.0-MACHINE-WORK-HISTORY.md`)
+Status: v6.0–v9.0 shipped 2026-11-08 … 2026-11-10; fast-forwarded onto `main` 2026-12-01
+Last activity: 2026-12-01 — sidebar toggle is a plain arrow beside the monogram and the sidebar always opens expanded (`15d121d`); planning docs updated
 
 ## Quick Tasks Completed
 
 | Date | ID | Task | Commit |
 |---|---|---|---|
+| 2026-12-01 | sidebar-arrow | Sidebar toggle is a plain chevron beside the monogram in both states; the sidebar always opens expanded (collapse is in-memory only, never saved) | `15d121d` |
+| 2026-11-10 | v9.0 follow-up | Spare parts and Maintenance history tabs | `4c8409a` |
+| 2026-11-10 | v9.0 | Machine and work-order history tabs; Reports folded into them | `ade64f4` |
+| 2026-11-10 | sidebar compact | Narrower expanded sidebar; toggle kept beside the brand | `084aed3`, `e4d5d68`, `27f0448` |
+| 2026-11-10 | sidebar-brand-dashboard | Brand opens the dashboard; Dashboard nav entry removed (`quick/sidebar-brand-dashboard.md`) | `745b7b3`, `14d7b14` |
+| 2026-11-10 | sidebar-settings-navigation | Admin pages moved into Settings; Reports last (`quick/sidebar-settings-navigation.md`) | `66ed2d3` |
+| 2026-11-10 | v8.0 | Combined Maintenance list and History-in-Machines navigation | `ee58ac1` |
+| 2026-11-09 | v7.0 | Reports hub and spare-part attachments | `5104ebb` |
+| 2026-11-08 | v6.0 | Work-order timeline and running-only closure | `30d1567` |
 | 2026-11-05 | machine-history-timeline | Added machine action icons, numbered clickable history and sortable work-order activity timestamps | See git history |
 | 2026-11-05 | debug-close-disabled | Disabled the close action while out of service; hover and keyboard focus explain why | See git history |
 | 2026-11-05 | close-status-switch | Replaced the close-state dropdown with the stage switch, initialized from current state; preserved running-only closure | See git history |
@@ -76,7 +85,7 @@ Last activity: 2026-11-05 — centralized reports and added spare-part attachmen
 | 2026-11-06 | 261106-eqs | Machine state is derived from the work orders (one module, one answer), editing machines and photographs is admin-only, photographs are files beside the database; stylesheet split out of `index.html` | `0fd5d13` |
 | 2026-11-06 | 261106-eqp | Machines can be corrected: edit dialog for every field, `down` reachable, manufacturer writable, empty name refused | `13d3854` |
 | 2026-11-06 | 261106-dsh | Dashboard graphs: jobs closed and monthly cost, six months, hand-drawn SVG | `91b45df` |
-| 2026-11-06 | review | Code review: disabled sessions were still live; backup filename collision; role spelling | `641059d`, `.planning/CODE-REVIEW-2026-11-06.md` |
+| 2026-11-06 | review | Code review: disabled sessions were still live; backup filename collision; role spelling | `641059d`, `.planning/milestones/CODE-REVIEW-2026-11-06.md` |
 | 2026-11-06 | v3.0 ph16 | What it cost: labour hours, a configured rate, cost per job, and a monthly report | `b1f0e12` |
 | 2026-11-05 | 261105-rst | Stop the password lockout: keep the first password, keep sessions across a restart, keep `maintain.db` copyable, move data out of the app folder | `1d3bf71` |
 
@@ -87,6 +96,7 @@ Last activity: 2026-11-05 — centralized reports and added spare-part attachmen
 | 2026-11-05 | `node:sqlite` on Node 22.22: WAL, FK, CHECK, `VACUUM INTO` | direct `node -e` probes |
 | 2026-11-05 | Five restarts do not re-seed; `secret.txt` and `maintain.db` keep CreationTime and SHA256; a `.db` copy alone was empty (4,096 B vs 78,312 B of `-wal`) | an evidence-collection agent on the owner's Windows machine, prompt in `.planning/milestones/v2.0-LOCAL-AGENT-PROMPT.md` |
 | 2026-11-05 | Six mutations of the persistence fixes each failed their assertion | `scripts/smoke-test.js`, 203 checks |
+| 2026-12-01 | 709/709 smoke checks; offline audit OFFLINE-SAFE; media and reports/attachments suites pass | Windows 11, Node v26.3.0, this session |
 | 2026-11-05 | 45/45 smoke checks pass | `node app/scripts/smoke-test.js` |
 | 2026-11-05 | Offline-safe: no external URL, no deps, no native modules | `node app/scripts/audit-offline.js` → `OFFLINE-SAFE` |
 | 2026-11-05 | Data survives `SIGKILL` (machines, work orders, schedules) | smoke test, kill -9 then restart |
@@ -134,7 +144,7 @@ Last activity: 2026-11-05 — centralized reports and added spare-part attachmen
 
 ## Blockers
 
-None. Milestone shipped.
+None. v9.0 shipped and on `main`.
 
 ## Deferred Items (from the v1.0 close — all resolved)
 
@@ -154,4 +164,4 @@ Nothing else in the milestone was deferred.
 
 ## Operator Next Steps
 
-- Start the next milestone with /gsd-new-milestone
+- Start the next milestone with /gsd-new-milestone (candidate: audit trail — see `PROJECT.md`)

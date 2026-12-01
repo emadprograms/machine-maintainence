@@ -1,8 +1,18 @@
 {
   "contract": "1.0.0",
   "flavor": "core",
-  "milestone": "v7.0 — Central reports and spare-part attachments",
-  "phases": [{ "number": "v7", "name": "Reports and spare-part attachments", "status": "complete" }],
-  "next": { "command": "/gsd-new-milestone", "label": "Start the next milestone", "reason": "v7.0 is implemented and verified; PR remains open" },
-  "updated_at": "2026-11-05"
+  "milestone": "v9.0 — Machine and work-order history",
+  "phases": [
+    {
+      "number": "v9",
+      "name": "Machine and work-order history",
+      "status": "complete"
+    }
+  ],
+  "next": {
+    "command": "/gsd-new-milestone",
+    "label": "Start the next milestone",
+    "reason": "v9.0 is shipped and on main; candidate next milestone is an audit trail"
+  },
+  "updated_at": "2026-12-01"
 }

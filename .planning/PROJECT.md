@@ -8,15 +8,17 @@ A small, offline, Windows-based web app for tracking industrial machines, work o
 
 **A beginner can read the entire codebase in one sitting and add a field, a page or a maintenance schedule in minutes — while the database survives crashes, reboots and power cuts intact.**
 
-## Current Milestone: none — v3.0 The record shipped
+## Current Milestone: none — v9.0 Machine and work-order history shipped
 
-**Shipped 2026-11-06.** v3.0 answered the questions that arrive after a month of use:
-which machine keeps breaking, when did we last touch it, and what did it cost.
+**Latest: v9.0, shipped 2026-11-10; on `main` since 2026-12-01.** After v3.0 (the record),
+four autonomous milestones followed — each recorded in `.planning/milestones/`:
 
-- A machine's own history, and a History screen of closed work narrowable to a date range
-- One search box per list, composing with every filter, with exports built from the same
-  filter so the file cannot disagree with the screen
-- Labour hours, parts and labour cost per job, and a monthly report with its own export
+- **v6.0** — a chronological timeline per job; closing requires confirming the machine runs
+- **v7.0** — reports and spare-part photo/video/receipt attachments; service costs became
+  parts-only (no labour cost)
+- **v8.0** — one Maintenance list with due filters; admin pages moved into Settings
+- **v9.0** — Machine / Work order (and later Spare parts / Maintenance) history tabs with
+  filters, print and CSV; the separate Reports screen folded into them
 
 The next milestone is not yet chosen. The strongest candidate is an audit trail (who
 changed what), which has been out of scope since v1.0 and is now the largest gap.
@@ -42,13 +44,14 @@ changed what), which has been out of scope since v1.0 and is now the largest gap
 - ✓ **FIND-01…04** — search over work orders and machines that composes with every
   filter, with exports built from the same filter — v3.0
 - ✓ **COST-01…04** — labour hours, cost per job at one configured rate, a monthly report
-  and its CSV — v3.0
+  and its CSV — v3.0 (*superseded in v7.0: costs are now parts-only, with no labour rate*)
 
 ### Active
 
 Nothing. v1.0's eleven requirements, v1.1's (`PART-*`, `WO-*`, `PM-*`, `CSV-*`, `AUTH-*`),
 v2.0's (`SHELL-*`, `DASH-*`, `SCREEN-*`) and v3.0's (`HIST-*`, `FIND-*`, `COST-*`) are all
-validated. `.planning/REQUIREMENTS.md` tracks the next milestone once it is chosen.
+validated. v4.0–v9.0 were autonomous milestones without requirement IDs; their decisions
+and verification are in `.planning/milestones/v4.0…v9.0-*.md`. `.planning/REQUIREMENTS.md` tracks the next milestone once it is chosen.
 
 ### Out of Scope
 
@@ -65,12 +68,12 @@ validated. `.planning/REQUIREMENTS.md` tracks the next milestone once it is chos
 - **Shipped v1.0 (2026-11-05):** 6 phases, 6 plans, 22 tasks, ~1,040 lines of application
   code plus ~370 lines of test code. All eleven requirements validated; archived under
   `.planning/milestones/v1.0-*`.
-- **Codebase:** `app/` — about 6,364 lines of application code and 4,702 of tests.
+- **Codebase:** `app/` — about 7,600 lines of application code and 5,700 of tests (2026-12-01).
   Server routes are split by screen; shared modules include `hours.js` for live and
   reviewed labour totals and `part-usage.js` for atomic, actual-cost stock consumption.
   Stage history, photos and part usage are kept alongside work orders. See `app/README.md`
   for the current file map and migration behaviour.
-- **Test suite:** **685 checks**, 0 failures, under `PATH=/nonexistent`. It covers a
+- **Test suite:** **709 checks** (2026-12-01), 0 failures, under `PATH=/nonexistent`. It covers a
   `kill -9` restart, sessions surviving a restart, a lone copy of `maintain.db` opening
   with its data, search composing with every filter, exports matching their screens, and a
   month's costs adding up, live stage hours and actual part costs, and the machine-state
