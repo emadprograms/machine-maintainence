@@ -6,6 +6,7 @@ import { effectiveHours } from '../hours.js';
 import { timeZone } from '../settings.js';
 import { workOrderCost } from '../costs.js';
 import { isVideo } from '../media.js';
+import { nowStamp } from '../dates.js';
 
 export default {
   'GET /api/work-orders/:id/print': route(async (req, res) => {
@@ -29,7 +30,8 @@ export default {
       WHERE u.work_order_id = ? ORDER BY p.id`, workId);
     const parts = all(`SELECT p.name, p.reference, wp.qty, wp.cost_total, ROUND(wp.cost_total, 2) AS display_cost FROM work_order_parts wp
       JOIN parts p ON p.id = wp.part_id WHERE wp.work_order_id = ? ORDER BY p.name`, workId);
-    send(res, 200, { job, parts, cost_basis: 'parts', time_zone: timeZone(), updates: updates.map((u) => ({ ...u,
+    // When and by whom the snapshot was taken, so a paper copy shows how current it is.
+    send(res, 200, { job, parts, cost_basis: 'parts', time_zone: timeZone(), printed_at: nowStamp(), printed_by: req.user?.name || null, updates: updates.map((u) => ({ ...u,
       photos: photos.filter((p) => p.update_id === u.id).map((p) => p.id),
       photo_videos: photos.filter((p) => p.update_id === u.id && isVideo(p.filename)).map((p) => p.id),
       report: reports.find((r) => r.update_id === u.id) || null,

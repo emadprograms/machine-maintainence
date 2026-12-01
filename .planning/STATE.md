@@ -35,6 +35,7 @@ Last activity: 2026-12-01 — sidebar toggle is a plain arrow beside the monogra
 
 | Date | ID | Task | Commit |
 |---|---|---|---|
+| 2026-12-01 | 261201-iyc | Printed job adds stops-the-machine, work started, time open, stage line costs and subtotal, sign-off lines, printed on/by and paper-friendly media; one total; blank historical fields hidden (`.planning/quick/261201-iyc-*`) | See git history |
 | 2026-12-01 | 261201-isu | Print job is back in the work-order ⋯ menu and in the View updates dialog (also still in the history tabs and Additional reports) (`.planning/quick/261201-isu-*`) | See git history |
 | 2026-12-01 | 261201-i6d | View updates: each stage is a compact clickable row (label, who, when, what it holds, preview); selecting it opens a Stage details dialog with the full text, parts and costs, photos and job report. A first in-place expand version was replaced at the owner's request (`.planning/quick/261201-i6d-*`) | See git history |
 | 2026-12-01 | sidebar-arrow | Sidebar toggle is a plain chevron beside the monogram in both states; the sidebar always opens expanded (collapse is in-memory only, never saved) | `15d121d` |

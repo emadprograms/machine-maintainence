@@ -29,8 +29,41 @@ for (const text of ['WO-42', 'Pump &lt;unsafe&gt;', 'Broken &lt;seal&gt;', '&lt;
 assert.doesNotMatch(root.innerHTML, /Hourly rate|Labour cost/);
 assert.equal(button.disabled, false); assert.equal(prints, 1); button.click(); assert.equal(prints, 2);
 assert.match(document.title, /WO-42/);
-setup('?id=42', { job: { ...job, last_reported_running: null, photo: null }, cost_basis: 'parts', parts: [], updates: [] });
+// 261201: what the printed job adds — stops-the-machine, work start, time open,
+// per-stage line costs, sign-off lines, printed on/by, and paper-friendly media.
+{
+  const full = { ...data, printed_at: '2026-01-05 09:00:00', printed_by: 'Sam <Admin>',
+    job: { ...job, stops_machine: 1, created_at: '2026-01-01 08:00:00', closed_at: '2026-01-03 18:30:00', photo: 'fault.mp4' },
+    updates: [{ ...data.updates[0], created_at: '2026-01-01 09:15:00', photos: [11, 12], photo_videos: [12],
+      report: { original_name: 'Inspection <v2>.pdf' },
+      parts: [{ part_name: 'Seal', qty: 1, unit_price: 1.005 }, { part_name: 'Bolt', qty: 2, unit_price: 3.25 }] }] };
+  setup('?id=42', full); const page = await import('../public/print-job.js?full'); const html = root.innerHTML;
+  assert.match(html, /<dt>Stops the machine<\/dt><dd>Yes<\/dd>/);
+  assert.match(html, /<dt>Work started<\/dt><dd>2026-01-01 09:15/);
+  assert.match(html, /<dt>Time open<\/dt><dd>2 days 10 hours<\/dd>/, 'report to closure');
+  assert.match(html, /<td>Bolt<\/td><td>2<\/td><td>3.25<\/td><td>6.50<\/td>/, 'each stage part has its line cost');
+  assert.match(html, /Stage parts cost<\/td><td>7.50</, 'and the stage has a subtotal');
+  assert.match(html, /<dt>Total cost \(parts only\)<\/dt><dd>1.01<\/dd>/);
+  assert.doesNotMatch(html, /<dt>Parts cost<\/dt>/, 'the same total is not printed twice');
+  assert.match(html, /class="sign-off"[\s\S]*Technician[\s\S]*Supervisor \(checked by\)/);
+  assert.equal((html.match(/class="sign-line"/g) || []).length, 6, 'name, signature and date for each role');
+  assert.match(html, /Printed 2026-01-05 09:00:00 UTC by Sam &lt;Admin&gt; · Times are in UTC/);
+  assert.match(html, /Stage 1 · Video 2 <span class="print-only">\(view it in the app\)<\/span><a class="screen-only" href="\/api\/work-orders\/42\/updates\/10\/photos\/12">Open video/);
+  assert.match(html, /Attached job report: <strong>Inspection &lt;v2&gt;.pdf<\/strong> <span class="print-only">/);
+  assert.match(html, /Fault video <span class="print-only">/);
+  assert.equal(page.duration('2026-01-01 08:00:00', '2026-01-01 08:45:00'), '45 minutes');
+  assert.equal(page.duration('2026-01-01 08:00:00', '2026-01-01 11:20:00'), '3 hours 20 minutes');
+  assert.equal(page.duration('2026-01-01', '2026-01-02'), '1 day');
+  assert.equal(page.duration('2026-01-01 08:00:00', '2026-01-01 08:00:10'), 'Less than a minute');
+  assert.equal(page.duration('2026-01-02', '2026-01-01'), null, 'a reversed range is not a duration');
+  setup('?id=42', { ...full, job: { ...full.job, status: 'in_progress', closed_at: null } });
+  await import('../public/print-job.js?open');
+  assert.match(root.innerHTML, /<dt>Open so far<\/dt><dd>4 days 1 hour<\/dd>/, 'an open job counts to the moment it was printed');
+}
+setup('?id=42', { job: { ...job, last_reported_running: null, photo: null, verified_by: null, resolution: null }, cost_basis: 'parts', parts: [], updates: [] });
 await import('../public/print-job.js?empty');
+assert.doesNotMatch(root.innerHTML, /Checked by|Closing note/, 'blank historical fields are left out, not printed as "Not recorded"');
+assert.match(root.innerHTML, /<dt>Work started<\/dt><dd>Not started<\/dd>/);
 assert.match(root.innerHTML, /No stages recorded/); assert.match(root.innerHTML, /No parts recorded/);
 assert.match(root.innerHTML, /Not reported/); assert.doesNotMatch(root.innerHTML, /Fault photo/);
 setup('?id=42', { job, parts: [], updates: [] }); await import('../public/print-job.js?old-server');

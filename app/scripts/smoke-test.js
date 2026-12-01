@@ -2527,6 +2527,14 @@ ok('print snapshot has the original report, machine, stage parts and photo ident
   && snapshot.data.updates.length === 1 && snapshot.data.updates[0].message === 'Replaced bearing'
   && snapshot.data.updates[0].photos.length === 1 && snapshot.data.updates[0].parts[0].unit_price === 8.005
   && snapshot.data.parts[0].qty === 2 && Math.abs(snapshot.data.parts[0].cost_total - 16.01) < 1e-8);
+{
+  const me = (await late('/api/me')).data;
+  ok('print snapshot says when it was taken and by whom, and carries stops-the-machine',
+    /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(snapshot.data.printed_at || '')
+    && Math.abs(Date.parse(snapshot.data.printed_at.replace(' ', 'T') + 'Z') - Date.now()) < 60_000
+    && !!snapshot.data.printed_by && snapshot.data.printed_by === me.name
+    && 'stops_machine' in snapshot.data.job, JSON.stringify({ at: snapshot.data.printed_at, by: snapshot.data.printed_by, me: me?.name }));
+}
 ok('print snapshot uses reviewed live hours and the same total as the job list', snapshot.data.job.effective_hours === lockedAfter.effective_hours
   && snapshot.data.job.total_cost === lockedAfter.cost && !('rate' in snapshot.data));
 ok('print snapshot is available to technicians, but not anonymous visitors, and unknown jobs are 404',
